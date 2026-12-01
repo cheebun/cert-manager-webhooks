@@ -66,3 +66,7 @@ line; `pkg/webhook` commands run from the repo root through `go.work`.
 Approved by the maintainer (2026-12-01): one local commit per verified task on
 `feat/pkg-webhook`, made by the main session after verification. Never pushed without
 the maintainer asking.
+
+Rule (2026-12-01, after the A2 commit picked up A5's half-written `go.mod`): commit only
+files whose owning task has finished and been verified, and read `git diff --cached`
+before every commit.

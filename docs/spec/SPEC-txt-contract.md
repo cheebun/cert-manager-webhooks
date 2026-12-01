@@ -138,8 +138,11 @@ func LoadSecretValue(ctx context.Context, kube kubernetes.Interface, ns string,
 **`Do` / `Retryable` / `IsRetryableStatus`**
 - `Do` retries only errors that were marked by `Retryable` (checked with `errors.As`). Any
   other error returns immediately.
-- Backoff is full jitter: the wait before try *n* is uniform in `[0, min(Max, Base·2^(n-1))]`.
-- `Attempts < 1` is treated as 1. Zero `Base` or `Max` falls back to `DefaultPolicy`'s.
+- Backoff is full jitter: the wait before retry *n* (n = 1 is the first retry, i.e. before
+  the second try) is uniform in `[0, min(Max, Base·2^(n-1))]`.
+- `Attempts < 1` is treated as 1. Zero or negative `Base` or `Max` falls back to
+  `DefaultPolicy`'s.
+- Errors not marked by `Retryable` are returned unchanged (no attempt count added).
 - Stops as soon as `ctx` is done and returns an error that wraps `ctx.Err()` and the last
   attempt's error.
 - The final error says how many attempts were made and wraps the last error.
