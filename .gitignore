@@ -1,5 +1,5 @@
 # Go binaries
-webhook
+webhooks/*/webhook
 *.exe
 *.exe~
 *.dll
