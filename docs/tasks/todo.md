@@ -43,14 +43,14 @@ Status legend: `[ ]` open, `[~]` running, `[x]` verified. Plan: [plan.md](plan.m
   - Files: `volcengine/{caller.go,caller_test.go}`, `go.mod`, `go.sum`
 - [x] **C3** Fake API + store + conformance; pin error codes and page size from docs (depends: C2)
   - Files: `volcengine/{fake_test.go,store.go,store_test.go}`
-- [~] **C4** Solver + main (depends: C3)
+- [x] **C4** Solver + main (depends: C3)
   - Files: `volcengine/{solver.go,solver_test.go}`, `main.go`
-- [ ] **C5** Packaging (depends: C4)
+- [x] **C5** Packaging (depends: C4)
   - Files: `Dockerfile`, `.goreleaser.yml`, `THIRD_PARTY_NOTICES.md`, root `.gitignore`
-- [ ] **C6** Integration tests + testdata (depends: C4)
+- [x] **C6** Integration tests + testdata (depends: C4)
   - Files: `main_test.go`, `volcengine/store_integration_test.go`, `testdata/volcengine/{config.json,credentials.yaml,README.md}`
 - [x] **C7** Chart `charts/volcengine-webhook/` copied from tencent (depends: C5)
-- [ ] **C-gate** unit ≥ 80 %, govulncheck clean, `helm lint` + `helm template`, buildx amd64/arm64
+- [x] **C-gate** unit ≥ 80 %, govulncheck clean, `helm lint` + `helm template`, buildx amd64/arm64
 - [ ] **C-real** (maintainer) conformance + acmetest on Volcengine; staging cert; record error codes in spec
 
 ## D — legacy rewrites ([spec](../spec/SPEC-legacy-provider-fixes.md)); four providers in parallel
@@ -81,7 +81,7 @@ fake and failing tests; phase b implements. One commit per provider after verifi
 - [x] **E2** CI matrices, `GOWORK=off`, gating govulncheck, actionlint, helm template — `build.yml`, `lint.yml`
 - [x] **E3** Release config + volcengine job + chart annotations — `release-please-config.json`, `.release-please-manifest.json`, `release-please.yml`, `charts/*/values.yaml`
 - [x] **E4** README providers, layout, install example
-- [ ] **E-gate**
+- [ ] **E-gate** — blocked: govulncheck finds 5–15 reachable vulnerabilities in pkg/webhook and the four old providers (pre-existing, cert-manager v1.19.4 deps); cleared by F
 
 ## F — toolchain-upgrade ([spec](../spec/SPEC-toolchain-upgrade.md)) (depends: E-gate)
 

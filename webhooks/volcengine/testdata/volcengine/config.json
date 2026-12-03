@@ -1,0 +1,10 @@
+{
+    "accessKeyIdRef": {
+        "name": "volcengine-dns",
+        "key": "access-key-id"
+    },
+    "secretAccessKeyRef": {
+        "name": "volcengine-dns",
+        "key": "secret-access-key"
+    }
+}

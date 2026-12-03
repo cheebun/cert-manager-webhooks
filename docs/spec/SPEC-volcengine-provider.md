@@ -22,7 +22,7 @@ values on one TXT name) is issued, and no `_acme-challenge` record is left after
 | Item | Version | Source |
 |---|---|---|
 | Go | 1.26.5 | `go.work` (same as every module) |
-| `github.com/cert-manager/cert-manager` | v1.19.4 | same as other providers |
+| `github.com/cert-manager/cert-manager` | v1.19.6 | v1.19.4 had reachable vulnerabilities via the webhook server (govulncheck, C4, 2026-12-03); also bumped x/net v0.60.0, x/text v0.42.0, grpc v1.83.2, otel v1.47.0 |
 | `k8s.io/client-go`, `k8s.io/apimachinery`, `k8s.io/apiextensions-apiserver` | v0.35.2 | same as other providers |
 | `github.com/volcengine/volc-sdk-golang` | v1.0.260 (released 2026-11-26) | https://github.com/volcengine/volc-sdk-golang/releases |
 | `github.com/cheebun/cert-manager-webhooks/pkg/webhook` | `v0.0.0` + `replace => ../../pkg/webhook` | Decision 2 in SPEC-txt-contract |
