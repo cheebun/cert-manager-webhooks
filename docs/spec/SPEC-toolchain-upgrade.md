@@ -9,18 +9,19 @@ Depends on: [`legacy-provider-fixes`](SPEC-legacy-provider-fixes.md), [`repo-wir
 Bring every module and the CI toolchain to current releases in one reviewed step, after
 the rewrites land, so upgrade breakage is not mixed with behaviour changes.
 
-## Target versions (verified 2026-12-01)
+## Target versions (verified 2026-12-01, re-verified 2026-12-03 in F0)
 
 | Item | From | To | Source |
 |---|---|---|---|
 | Go (`go` directive in every `go.mod` and `go.work`) | 1.26.5 | 1.27.4 | https://go.dev/dl/?mode=json |
 | `github.com/cert-manager/cert-manager` | v1.19.4 | v1.21.3 (2026-10-23) | GitHub releases |
 | `k8s.io/client-go`, `apimachinery`, `apiextensions-apiserver` | v0.35.2 | v0.36.2 | cert-manager v1.21.3 `go.mod` |
-| `github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/common` | v1.3.51 | v1.3.224 (2026-11-30) | proxy.golang.org |
-| `github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/dnspod` | v1.3.24 | v1.3.222 (2026-11-27) | proxy.golang.org |
+| `github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/common` | v1.3.51 | v1.3.226 (2026-12-03) | proxy.golang.org |
+| `github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/dnspod` | v1.3.24 | v1.3.225 (2026-12-02) | proxy.golang.org |
 | `github.com/alibabacloud-go/darabonba-openapi/v2` | v2.1.15 | v2.2.6 (2026-11-24) | proxy.golang.org |
 | `github.com/alibabacloud-go/alidns-20150109/v4` | v4.7.0 | v4.7.0 (already latest) | proxy.golang.org |
-| `github.com/volcengine/volc-sdk-golang` | v1.0.260 | latest at implementation time | GitHub releases |
+| `github.com/alibabacloud-go/tea` | v1.4.0 | v1.5.4 (2026-11-03) | proxy.golang.org |
+| `github.com/volcengine/volc-sdk-golang` | v1.0.260 | v1.0.261 (2026-11-30) | proxy.golang.org |
 | golangci-lint | v2.12.2 | v2.15.0 (2026-10-16) | GitHub releases |
 | `golangci/golangci-lint-action` | v7 | v9 (v9.3.0) | GitHub releases |
 | `helm/chart-releaser-action` | v1.7.0 | v1.9.0 (2026-10-31) | GitHub releases |
@@ -35,6 +36,10 @@ Rules:
   with `go get <module>@latest`; indirect ones move only as `go mod tidy` requires.
 
 ## Known risk
+
+- Why now: govulncheck (gating since `repo-wiring`) finds 5–15 reachable vulnerabilities
+  in `pkg/webhook` and the four old providers on cert-manager v1.19.4 dependencies;
+  volcengine is already clean on v1.19.6.
 
 - cert-manager's `Solver` interface and `cmd.RunWebhookServer` are unchanged between
   v1.19.4 and v1.21.3 (compared 2026-12-01).

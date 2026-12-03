@@ -85,7 +85,7 @@ fake and failing tests; phase b implements. One commit per provider after verifi
 
 ## F — toolchain-upgrade ([spec](../spec/SPEC-toolchain-upgrade.md)) (depends: E-gate)
 
-- [ ] **F0** Re-verify every version in the spec table
+- [x] **F0** Re-verify every version in the spec table
 - [ ] **F1** `pkg/webhook` + `go.work` · [ ] **F2–F6** one per provider (parallel) · [ ] **F7** CI action/linter versions
 - [ ] **F-gate** + maintainer re-runs tencent and volcengine integration
 
