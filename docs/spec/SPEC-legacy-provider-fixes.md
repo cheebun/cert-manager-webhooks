@@ -332,6 +332,14 @@ Per provider, in this order (one provider at a time):
   messages are dropped because they can carry TXT values. acmetest runs from
   `main_test.go` with manifests in `testdata/tencent` (copy to `testdata/tencent.local`).
 
+- **alidns:** the SDK targets httptest with `Endpoint` + `Protocol: http`, no patches.
+  Codes from api.aliyun.com Alidns 2015-01-09 metadata: `DomainRecordDuplicate`,
+  `DomainRecordNotBelongToUser`, `Throttling`, `Throttling.User` (plus `Throttling.Api`,
+  which the SDK itself treats as throttling); PageSize max 500. `-race` found two data
+  races inside the SDK client, so each store serialises calls on its client and uses a
+  plain shared `http.Client`. The SDK puts the TXT value in the URL query, so transport
+  errors have the query stripped. TTL 600 is now sent explicitly (was the API default).
+
 ## Decisions (2026-12-01)
 
 - **Rewrite, not patch** (maintainer's call). Behaviour visible to users stays compatible:

@@ -5,58 +5,62 @@ package alidns
 import (
 	"encoding/json"
 	"fmt"
+	"regexp"
 
 	cmmeta "github.com/cert-manager/cert-manager/pkg/apis/meta/v1"
-	"github.com/pkg/errors"
 	extapi "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 )
 
-// Config is a structure that is used to decode into when solving a DNS01
-// challenge.
+// Config is the solver config. Field names are kept from v1 and unknown fields are
+// accepted, so existing Issuers keep working.
 type Config struct {
-	// Region can be used to select an access point close to the Webhook cluster node.
+	// Region selects the endpoint alidns.<region>.aliyuncs.com; empty means dns.aliyuncs.com.
 	Region string `json:"region"`
-
-	// AccessKeyIdRef is a credential for accessing Aliyun OpenAPI.
-	AccessKeyIdRef cmmeta.SecretKeySelector `json:"accessKeyIdRef"`
-
-	// AccessKeySecretRef is the access credential secret that matches AccessKeyIdRef.
+	// AccessKeyIdRef points at the AccessKey ID.
+	AccessKeyIdRef cmmeta.SecretKeySelector `json:"accessKeyIdRef"` //nolint:revive // v1 field name
+	// AccessKeySecretRef points at the AccessKey secret.
 	AccessKeySecretRef cmmeta.SecretKeySelector `json:"accessKeySecretRef"`
-
-	// SecretAccessKeyRef is the access credential secret (Amazon naming style).
+	// SecretAccessKeyRef is v1's alias for AccessKeySecretRef, used when that has no name.
 	SecretAccessKeyRef cmmeta.SecretKeySelector `json:"secretAccessKeyRef"`
 }
 
-// Validate checks if the config of the webhook is valid.
-func (cfg *Config) Validate() error {
-	if len(cfg.AccessKeyIdRef.Name) == 0 {
-		return errors.New("accessKeyIdRef may not be empty")
-	}
+// regionID guards the endpoint host built from Region.
+var regionID = regexp.MustCompile(`^[A-Za-z0-9-]+$`)
 
-	if len(cfg.AccessKeySecretRef.Name) == 0 {
-		cfg.SecretAccessKeyRef.DeepCopyInto(&cfg.AccessKeySecretRef)
+// loadConfig decodes and validates the solver config.
+func loadConfig(raw *extapi.JSON) (Config, error) {
+	var cfg Config
+	if raw != nil {
+		if err := json.Unmarshal(raw.Raw, &cfg); err != nil {
+			return Config{}, fmt.Errorf("alidns: decode solver config: %w", err)
+		}
 	}
-	if len(cfg.AccessKeySecretRef.Name) == 0 {
-		return errors.New("accessKeySecretRef may not be empty")
+	if cfg.AccessKeySecretRef.Name == "" {
+		cfg.AccessKeySecretRef = cfg.SecretAccessKeyRef
 	}
+	if err := checkRef("accessKeyIdRef", cfg.AccessKeyIdRef); err != nil {
+		return Config{}, err
+	}
+	if err := checkRef("accessKeySecretRef", cfg.AccessKeySecretRef); err != nil {
+		return Config{}, err
+	}
+	if cfg.Region != "" && !regionID.MatchString(cfg.Region) {
+		return Config{}, fmt.Errorf("alidns: solver config: region %q is not a region ID", cfg.Region)
+	}
+	return cfg, nil
+}
 
+func checkRef(field string, ref cmmeta.SecretKeySelector) error {
+	if ref.Name == "" || ref.Key == "" {
+		return fmt.Errorf("alidns: solver config: %s needs a name and a key", field)
+	}
 	return nil
 }
 
-// LoadConfig decodes JSON configuration into the Config struct.
-func LoadConfig(cfgJSON *extapi.JSON) (*Config, error) {
-	var cfg Config
-
-	if cfgJSON == nil {
-		return &cfg, nil
+// endpointFor returns the API host for region, as v1 did.
+func endpointFor(region string) string {
+	if region == "" {
+		return "dns.aliyuncs.com"
 	}
-
-	if err := json.Unmarshal(cfgJSON.Raw, &cfg); err != nil {
-		return nil, fmt.Errorf("error decoding solver config: %v", err)
-	}
-	if err := cfg.Validate(); err != nil {
-		return nil, fmt.Errorf("validate solver config: %v", err)
-	}
-
-	return &cfg, nil
+	return "alidns." + region + ".aliyuncs.com"
 }
