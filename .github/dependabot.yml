@@ -11,6 +11,9 @@ updates:
       # k8s.io moves only when cert-manager's own requirement moves it.
       - dependency-name: "k8s.io/*"
         update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      # Nested module with pseudo-versions only; Dependabot resolves it through golang.org/x/crypto
+      # and fails ("does not contain package"). Bump by hand with go get ...@latest.
+      - dependency-name: "golang.org/x/crypto/x509roots/fallback"
     # Groups apply to version updates only (applies-to default), so security updates stay ungrouped.
     groups:
       kubernetes:
