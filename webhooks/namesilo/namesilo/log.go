@@ -3,13 +3,12 @@
 package namesilo
 
 import (
+	"io"
 	"log/slog"
-	"os"
 )
 
-func newLogger() (*slog.Logger, *slog.LevelVar) {
-	logLevel := &slog.LevelVar{}
-	logLevel.Set(slog.LevelInfo)
-	log := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: logLevel}))
-	return log, logLevel
+// newLogger returns a JSON logger at info level and the variable that controls its level.
+func newLogger(w io.Writer) (*slog.Logger, *slog.LevelVar) {
+	level := &slog.LevelVar{}
+	return slog.New(slog.NewJSONHandler(w, &slog.HandlerOptions{Level: level})), level
 }

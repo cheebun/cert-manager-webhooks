@@ -37,13 +37,13 @@ Status legend: `[ ]` open, `[~]` running, `[x]` verified. Plan: [plan.md](plan.m
 
 ## C — volcengine-provider ([spec](../spec/SPEC-volcengine-provider.md))
 
-- [~] **C1** Module scaffold + config + log (depends: B-gate)
+- [x] **C1** Module scaffold + config + log (depends: B-gate)
   - Files: `go.work`, `webhooks/volcengine/{go.mod,go.sum}`, `volcengine/{config.go,config_test.go,log.go}`
-- [~] **C2** Caller: https, signing, `APIError`, classify (depends: C1)
+- [x] **C2** Caller: https, signing, `APIError`, classify (depends: C1)
   - Files: `volcengine/{caller.go,caller_test.go}`, `go.mod`, `go.sum`
-- [~] **C3** Fake API + store + conformance; pin error codes and page size from docs (depends: C2)
+- [x] **C3** Fake API + store + conformance; pin error codes and page size from docs (depends: C2)
   - Files: `volcengine/{fake_test.go,store.go,store_test.go}`
-- [ ] **C4** Solver + main (depends: C3)
+- [~] **C4** Solver + main (depends: C3)
   - Files: `volcengine/{solver.go,solver_test.go}`, `main.go`
 - [ ] **C5** Packaging (depends: C4)
   - Files: `Dockerfile`, `.goreleaser.yml`, `THIRD_PARTY_NOTICES.md`, root `.gitignore`
@@ -70,7 +70,7 @@ fake and failing tests; phase b implements. One commit per provider after verifi
   - Files: everything under `webhooks/<p>/<pkg>/`, `webhooks/<p>/main.go` (header only)
 
 - [~] D-tencent.a · [~] D-tencent.b
-- [~] D-namesilo.a · [~] D-namesilo.b
+- [x] D-namesilo.a · [x] D-namesilo.b
 - [~] D-alidns.a · [~] D-alidns.b
 - [x] D-spaceship.a · [x] D-spaceship.b
 - [ ] **D-tencent-real** (maintainer) conformance + acmetest on DNSPod

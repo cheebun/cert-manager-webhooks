@@ -310,6 +310,18 @@ Per provider, in this order (one provider at a time):
 - Deploying the repository's tencent image into a cluster, even beside the existing imroc
   webhook with a different `groupName`, is an Ask-first action and is planned separately.
 
+## Implementation notes (2026-12-03)
+
+- **spaceship:** a GET page returns at most 100 items, so `List` advances `skip` by the
+  items returned. PUT never reports duplicates. Records have no ID; `TXTRecord.ID` holds
+  the name. Redirects are refused so credentials never leave the API host.
+- **namesilo:** reply codes from namesilo.com/api-reference/response-codes: 300 success,
+  280 generic DNS error (resolved by re-listing: value present → `ErrRecordExists`,
+  record_id gone → `nil`), 115 and 400 retried. The list doc shows full hosts, so N4 is
+  likely real. Records are created with `rrttl=3600` (lego's minimum; omitting it gave
+  NameSilo's 7207). Apex is sent as an empty `rrhost` (unverified). Integration env var:
+  `NAMESILO_API_KEY`. The old `record_test.go` carried a `unit` build tag and never ran.
+
 ## Decisions (2026-12-01)
 
 - **Rewrite, not patch** (maintainer's call). Behaviour visible to users stays compatible:
