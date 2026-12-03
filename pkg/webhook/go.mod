@@ -4,9 +4,9 @@ go 1.27.4
 
 require (
 	github.com/cert-manager/cert-manager v1.21.3
-	k8s.io/api v0.36.2
-	k8s.io/apimachinery v0.36.2
-	k8s.io/client-go v0.36.2
+	k8s.io/api v0.36.7
+	k8s.io/apimachinery v0.36.7
+	k8s.io/client-go v0.36.7
 )
 
 require (
