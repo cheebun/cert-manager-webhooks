@@ -13,23 +13,23 @@ Status legend: `[ ]` open, `[~]` running, `[x]` verified. Plan: [plan.md](plan.m
   - Acceptance: `RecordName`, `HostMatches`, `NormalizeTXTValue` per spec; `go.work` lists `./pkg/webhook`.
   - Verify: `go test -race -count=1 -cover ./pkg/webhook/...`; `go vet ./pkg/webhook/...`; old providers `go build ./...`
   - Files: `go.work`, `pkg/webhook/{go.mod,doc.go,names.go,names_test.go}`, `.gitignore` (line 2 anchored to `webhooks/*/webhook`; it used to ignore `pkg/webhook`)
-- [~] **A3** Retry + timeout (depends: A2)
+- [x] **A3** Retry + timeout (depends: A2)
   - Acceptance: `Policy`, `DefaultPolicy`, `Do`, `Retryable`, `IsRetryableStatus`, `CallTimeout`, `WithCallTimeout` per spec.
   - Verify: as A2
   - Files: `pkg/webhook/{retry.go,timeout.go,retry_test.go}`
-- [~] **A4** TXT contract (depends: A2)
+- [x] **A4** TXT contract (depends: A2)
   - Acceptance: `TXTRecord`, `TXTStore`, `ErrRecordExists`, `EnsurePresent`, `EnsureAbsent`; all contract tests in spec Success Criterion 3.
   - Verify: as A2
   - Files: `pkg/webhook/{txt.go,txt_test.go}`
-- [~] **A5** Secret loading (depends: A2)
+- [x] **A5** Secret loading (depends: A2)
   - Acceptance: `LoadSecretValue` per spec; no error string contains the value.
   - Verify: as A2 + `(cd pkg/webhook && go mod tidy -diff)`
   - Files: `pkg/webhook/{secret.go,secret_test.go,go.mod,go.sum}`
-- [ ] **A-gate** coverage ≥ 90 %, golangci-lint clean
+- [x] **A-gate** coverage ≥ 90 %, golangci-lint clean
 
 ## B — conformance-suite ([spec](../spec/SPEC-conformance-suite.md))
 
-- [ ] **B1** MemStore (depends: A-gate)
+- [~] **B1** MemStore (depends: A-gate)
   - Files: `pkg/webhook/webhooktest/{memstore.go,memstore_test.go}`
 - [ ] **B2** Suite, 16 cases, broken stores (depends: B1)
   - Files: `pkg/webhook/webhooktest/{doc.go,suite.go,cases.go,suite_test.go,broken_test.go}`
