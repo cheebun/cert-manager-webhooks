@@ -290,6 +290,16 @@ against an httptest TLS server, so no scheme override exists. `Create` strips th
 from provider error messages. Explicitly empty optional config fields and `ttl: 0` are
 rejected; absent ones get defaults.
 
+## To confirm in C-real
+
+- Endpoint and signing region. The code defaults to `open.volcengineapi.com` and
+  `cn-beijing` (SDK and lego defaults). Volcengine's DNS docs name `dns.volcengineapi.com`
+  with region `cn-north-1` (found while writing the chart README, 2026-12-03). If the
+  defaults fail against the real API, switch the defaults; both are already configurable
+  through `host` and `region`.
+- IAM action names for a least-privilege custom policy (docs confirm only the system
+  policies `DNSFullAccess` / `DNSReadOnlyAccess`).
+
 ## Open Questions
 
 None blocking. Two facts are confirmed only during implementation and recorded back into
