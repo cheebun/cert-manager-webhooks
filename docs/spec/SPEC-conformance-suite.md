@@ -132,6 +132,20 @@ Case names are stable identifiers; provider specs and CI output refer to them.
 
 "Present"/"remains" checks poll `List` up to `Options.Consistency` before failing.
 
+Resolved in B2:
+
+- `ensure-absent-idempotent` runs the second `EnsureAbsent` against a stale `List`
+  snapshot (as a CleanUp retry sees a slow API), so the second call really deletes a gone
+  record and must get `nil`.
+- `list-isolated` uses the parent of `NewName()` (first label removed) and fails if that
+  parent is the zone apex.
+- Cases wait for their own writes to show before the next contract call, so slow APIs are
+  not blamed for contract violations.
+- Cleanup compares normalized values; a `Zone` without trailing dot gets one; negative
+  `Consistency` / `PageProbe` count as 0.
+- Known limit (`shortcut:` in `suite.go`): cleanup lists each name once, so with
+  `Consistency > 0` a write the API has not shown yet can leak a test record.
+
 ### Behaviour details
 
 - **Isolation between runs.** Default names carry random hex, values are random, so two CI

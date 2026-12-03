@@ -31,17 +31,17 @@ Status legend: `[ ]` open, `[~]` running, `[x]` verified. Plan: [plan.md](plan.m
 
 - [x] **B1** MemStore (depends: A-gate)
   - Files: `pkg/webhook/webhooktest/{memstore.go,memstore_test.go}`
-- [~] **B2** Suite, 16 cases, broken stores (depends: B1)
+- [x] **B2** Suite, 16 cases, broken stores (depends: B1)
   - Files: `pkg/webhook/webhooktest/{doc.go,suite.go,cases.go,suite_test.go,broken_test.go}`
-- [ ] **B-gate** `webhooktest` ≥ 85 %, `pkg/webhook` ≥ 90 %, every broken store fails its cases, suite < 2 s
+- [x] **B-gate** `webhooktest` ≥ 85 %, `pkg/webhook` ≥ 90 %, every broken store fails its cases, suite < 2 s
 
 ## C — volcengine-provider ([spec](../spec/SPEC-volcengine-provider.md))
 
-- [ ] **C1** Module scaffold + config + log (depends: B-gate)
+- [~] **C1** Module scaffold + config + log (depends: B-gate)
   - Files: `go.work`, `webhooks/volcengine/{go.mod,go.sum}`, `volcengine/{config.go,config_test.go,log.go}`
-- [ ] **C2** Caller: https, signing, `APIError`, classify (depends: C1)
+- [~] **C2** Caller: https, signing, `APIError`, classify (depends: C1)
   - Files: `volcengine/{caller.go,caller_test.go}`, `go.mod`, `go.sum`
-- [ ] **C3** Fake API + store + conformance; pin error codes and page size from docs (depends: C2)
+- [~] **C3** Fake API + store + conformance; pin error codes and page size from docs (depends: C2)
   - Files: `volcengine/{fake_test.go,store.go,store_test.go}`
 - [ ] **C4** Solver + main (depends: C3)
   - Files: `volcengine/{solver.go,solver_test.go}`, `main.go`
@@ -57,6 +57,11 @@ Status legend: `[ ]` open, `[~]` running, `[x]` verified. Plan: [plan.md](plan.m
 
 For each `p` in tencent, namesilo, alidns, spaceship:
 
+Change (2026-12-03): D-p.a and D-p.b run in one agent, in two phases, because the new
+`Solver` skeleton cannot coexist with the old `Solver` in one package. Phase a deletes the
+old package code (after listing the behaviours its tests covered) and adds the skeleton,
+fake and failing tests; phase b implements. One commit per provider after verification.
+
 - [ ] **D-p.a** Fake API, skeleton solver, failing tests (depends: B-gate)
   - Acceptance: every defect id for `p` has a `TestRegression_<id>_…`; conformance and config-compat tests present; all fail against the skeleton (red output saved in report); list of behaviours covered by the old tests.
   - Files: `go.mod`/`go.sum` (+replace), `<pkg>/{fake_test.go,regression_test.go,store_test.go,config_test.go}`, skeleton `<pkg>/solver_new.go`
@@ -64,10 +69,10 @@ For each `p` in tencent, namesilo, alidns, spaceship:
   - Acceptance: old files deleted; `config.go`, `client.go`, `store.go`, `solver.go`, `log.go`; all tests green; ≥ 80 %; every listed old behaviour re-covered.
   - Files: everything under `webhooks/<p>/<pkg>/`, `webhooks/<p>/main.go` (header only)
 
-- [ ] D-tencent.a · [ ] D-tencent.b
-- [ ] D-namesilo.a · [ ] D-namesilo.b
-- [ ] D-alidns.a · [ ] D-alidns.b
-- [ ] D-spaceship.a · [ ] D-spaceship.b
+- [~] D-tencent.a · [~] D-tencent.b
+- [~] D-namesilo.a · [~] D-namesilo.b
+- [~] D-alidns.a · [~] D-alidns.b
+- [~] D-spaceship.a · [~] D-spaceship.b
 - [ ] **D-tencent-real** (maintainer) conformance + acmetest on DNSPod
 
 ## E — repo-wiring ([spec](../spec/SPEC-repo-wiring.md)) (depends: C-gate, all D-p.b)
