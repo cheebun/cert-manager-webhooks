@@ -24,13 +24,14 @@ gh repo create cheebun/cert-manager-webhooks \
 
 ## 3. Configure merge strategy
 
-Only allow **Squash and Merge**; auto-delete branches after merge:
+Allow **Squash and Merge** and **Rebase and Merge** (merge commits off); auto-delete branches after merge.
+Multi-package PRs are rebase-merged so each conventional commit reaches `main` and release-please sees it.
 
 ```bash
 gh api repos/cheebun/cert-manager-webhooks --method PATCH \
   --field allow_squash_merge=true \
   --field allow_merge_commit=false \
-  --field allow_rebase_merge=false \
+  --field allow_rebase_merge=true \
   --field squash_merge_commit_title=PR_TITLE \
   --field squash_merge_commit_message=PR_BODY \
   --field delete_branch_on_merge=true
@@ -96,7 +97,7 @@ gh repo create "$REPO" --public --description "$DESC"
 
 # Merge settings
 gh api "repos/$REPO" --method PATCH \
-  -F allow_squash_merge=true -F allow_merge_commit=false -F allow_rebase_merge=false \
+  -F allow_squash_merge=true -F allow_merge_commit=false -F allow_rebase_merge=true \
   -F squash_merge_commit_title=PR_TITLE -F squash_merge_commit_message=PR_BODY \
   -F delete_branch_on_merge=true --silent
 
@@ -114,8 +115,9 @@ git push origin gh-pages --force
 
 - **`gh-pages` branch** is required by `helm/chart-releaser-action` for GitHub
   Pages-based Helm chart repository hosting.
-- **Squash merge** produces a clean linear history where each commit corresponds
-  to one PR — works well with Release Please changelog generation.
+- **Squash and rebase merge** both keep history linear. Single-purpose PRs squash
+  (the PR title check guards the commit message); multi-package PRs rebase so
+  release-please sees each conventional commit.
 - **`GITHUB_TOKEN` scope**: the default token has write access to packages under
   the repository's own namespace (`ghcr.io/cheebun/cert-manager-webhooks/*`).
   Pushing to a different namespace (e.g., `ghcr.io/cheebun/charts/*`) requires

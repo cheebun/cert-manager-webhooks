@@ -1,0 +1,39 @@
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directories: ["/pkg/webhook", "/webhooks/*"]
+    schedule:
+      interval: daily
+    # No delay: nothing auto-merges, so review is the gate. Security updates ignore cooldown anyway.
+    cooldown:
+      default-days: 0
+    ignore:
+      # k8s.io moves only when cert-manager's own requirement moves it.
+      - dependency-name: "k8s.io/*"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+    # Groups apply to version updates only (applies-to default), so security updates stay ungrouped.
+    groups:
+      kubernetes:
+        patterns: ["k8s.io/*", "github.com/cert-manager/*"]
+      tencentcloud:
+        patterns: ["github.com/tencentcloud/*"]
+      alibabacloud:
+        patterns: ["github.com/alibabacloud-go/*", "github.com/aliyun/*"]
+      volcengine:
+        patterns: ["github.com/volcengine/*"]
+      go-deps:
+        patterns: ["*"]
+    commit-message:
+      prefix: "chore(deps)"
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: daily
+    cooldown:
+      default-days: 0
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "ci(deps)"
