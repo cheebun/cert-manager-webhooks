@@ -74,3 +74,15 @@ before every commit.
 Rule (2026-12-03, after a spaceship commit swept in deletions another agent had staged
 with `git rm`): commit with an explicit pathspec, `git commit -m ... -- <owned paths>`,
 so whatever else is in the index stays out; then check `git show --stat HEAD`.
+
+## Release (decided 2026-12-03)
+
+- alidns, namesilo, spaceship, tencent ship as **v1.1.0** (rewrite, config-compatible);
+  volcengine ships as **v0.1.0**. Charts follow the same versions.
+- The repository only allows squash merges, so the PR body carries a
+  `BEGIN_COMMIT_OVERRIDE` … `END_COMMIT_OVERRIDE` block listing one conventional commit
+  per package. The four rewrites are listed as `feat(<p>): …` so release-please bumps
+  1.0.0 → 1.1.0; volcengine as `feat(volcengine): …` (0.0.0 → 0.1.0). No sticky
+  `release-as` in the config.
+- Pushing, opening the PR, merging, and merging the release PR each need the maintainer's
+  go-ahead. Timing (before or after the tencent / volcengine real-API runs) is still open.
