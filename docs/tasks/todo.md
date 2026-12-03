@@ -49,7 +49,7 @@ Status legend: `[ ]` open, `[~]` running, `[x]` verified. Plan: [plan.md](plan.m
   - Files: `Dockerfile`, `.goreleaser.yml`, `THIRD_PARTY_NOTICES.md`, root `.gitignore`
 - [ ] **C6** Integration tests + testdata (depends: C4)
   - Files: `main_test.go`, `volcengine/store_integration_test.go`, `testdata/volcengine/{config.json,credentials.yaml,README.md}`
-- [ ] **C7** Chart `charts/volcengine-webhook/` copied from tencent (depends: C5)
+- [x] **C7** Chart `charts/volcengine-webhook/` copied from tencent (depends: C5)
 - [ ] **C-gate** unit ≥ 80 %, govulncheck clean, `helm lint` + `helm template`, buildx amd64/arm64
 - [ ] **C-real** (maintainer) conformance + acmetest on Volcengine; staging cert; record error codes in spec
 
