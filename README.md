@@ -6,11 +6,11 @@ A monorepo of [cert-manager](https://cert-manager.io/) DNS01 webhook solvers for
 
 | Provider | Directory | Chart |
 |----------|-----------|-------|
-| [Alibaba Cloud DNS](https://www.alibabacloud.com/product/dns) | `webhooks/alidns/` | `alidns-webhook` |
-| [NameSilo](https://www.namesilo.com/) | `webhooks/namesilo/` | `namesilo-webhook` |
-| [Spaceship](https://www.spaceship.com/) | `webhooks/spaceship/` | `spaceship-webhook` |
-| [Tencent Cloud DNSPod](https://cloud.tencent.com/product/cns) | `webhooks/tencent/` | `tencent-webhook` |
-| [Volcengine TrafficRoute DNS](https://www.volcengine.com/product/TrafficRoute) | `webhooks/volcengine/` | `volcengine-webhook` |
+| [Alibaba Cloud DNS](https://www.alibabacloud.com/product/dns) | `webhooks/alidns/` | [`alidns-webhook`](charts/alidns-webhook/README.md) |
+| [NameSilo](https://www.namesilo.com/) | `webhooks/namesilo/` | [`namesilo-webhook`](charts/namesilo-webhook/README.md) |
+| [Spaceship](https://www.spaceship.com/) | `webhooks/spaceship/` | [`spaceship-webhook`](charts/spaceship-webhook/README.md) |
+| [Tencent Cloud DNSPod](https://cloud.tencent.com/product/cns) | `webhooks/tencent/` | [`tencent-webhook`](charts/tencent-webhook/README.md) |
+| [Volcengine TrafficRoute DNS](https://www.volcengine.com/product/TrafficRoute) | `webhooks/volcengine/` | [`volcengine-webhook`](charts/volcengine-webhook/README.md) |
 
 ## Architecture
 

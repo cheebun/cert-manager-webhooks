@@ -112,8 +112,8 @@ Then create the Secret in that namespace instead of `cert-manager`.
 ```bash
 kubectl create secret generic spaceship-credentials \
   --namespace cert-manager \
-  --from-literal=api-key=<api-key> \
-  --from-literal=api-secret=<api-secret>
+  --from-literal=api-key="<api-key>" \
+  --from-literal=api-secret="<api-secret>"
 ```
 
 ## ClusterIssuer
@@ -201,7 +201,7 @@ Then request a certificate and follow the challenge:
 
 ```bash
 kubectl get challenges -A
-kubectl describe challenge <name> -n <namespace>
+kubectl describe challenge "<name>" -n "<namespace>"
 ```
 
 Logs are JSON on stdout. Each line carries `op` (`present` or `cleanup`), `zone` and

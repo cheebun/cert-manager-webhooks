@@ -110,7 +110,7 @@ Then create the Secret in that namespace instead of `cert-manager`.
 ```bash
 kubectl create secret generic namesilo-credentials \
   --namespace cert-manager \
-  --from-literal=apiKey=<api-key>
+  --from-literal=apiKey="<api-key>"
 ```
 
 ## ClusterIssuer
@@ -194,7 +194,7 @@ Then request a certificate and follow the challenge:
 
 ```bash
 kubectl get challenges -A
-kubectl describe challenge <name> -n <namespace>
+kubectl describe challenge "<name>" -n "<namespace>"
 ```
 
 Logs are JSON on stdout. Each line carries `action` (`present` or `cleanup`), `zone` and
