@@ -4,3 +4,6 @@ description: cert-manager webhook solver for Volcengine DNS (TrafficRoute)
 name: volcengine-webhook
 version: 1.0.0
 type: application
+home: https://github.com/cheebun/cert-manager-webhooks
+sources:
+  - https://github.com/cheebun/cert-manager-webhooks
