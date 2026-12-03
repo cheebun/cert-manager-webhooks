@@ -22,6 +22,7 @@ the rewrites land, so upgrade breakage is not mixed with behaviour changes.
 | `github.com/alibabacloud-go/alidns-20150109/v4` | v4.7.0 | v4.7.0 (already latest) | proxy.golang.org |
 | `github.com/alibabacloud-go/tea` | v1.4.0 | v1.5.4 (2026-11-03) | proxy.golang.org |
 | `github.com/volcengine/volc-sdk-golang` | v1.0.260 | v1.0.261 (2026-11-30) | proxy.golang.org |
+| `go.opentelemetry.io/otel`, `otel/sdk`, `otel/trace`, `otel/metric` (indirect) | v1.45.0 via cert-manager v1.21.3 | v1.47.0 (2026-10-02, latest) | proxy.golang.org; fixes GO-2026-6974, GO-2026-6975 reachable from namesilo; applied to every provider that pulls otel |
 | golangci-lint | v2.12.2 | v2.15.0 (2026-10-16) | GitHub releases |
 | `golangci/golangci-lint-action` | v7 | v9 (v9.3.0) | GitHub releases |
 | `helm/chart-releaser-action` | v1.7.0 | v1.9.0 (2026-10-31) | GitHub releases |
