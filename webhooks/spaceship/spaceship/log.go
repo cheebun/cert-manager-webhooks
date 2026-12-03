@@ -7,9 +7,8 @@ import (
 	"os"
 )
 
+// newLogger returns a JSON logger on stdout at info level and the level it reads.
 func newLogger() (*slog.Logger, *slog.LevelVar) {
-	logLevel := &slog.LevelVar{}
-	logLevel.Set(slog.LevelInfo)
-	log := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: logLevel}))
-	return log, logLevel
+	lv := &slog.LevelVar{}
+	return slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: lv})), lv
 }

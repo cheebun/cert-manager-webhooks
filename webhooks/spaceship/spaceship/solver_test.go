@@ -3,182 +3,142 @@
 package spaceship
 
 import (
-	"errors"
+	"bytes"
+	"net/http"
+	"slices"
+	"strings"
 	"testing"
 
-	cmacme "github.com/cert-manager/cert-manager/pkg/acme/webhook/apis/acme/v1alpha1"
+	extapi "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	restclient "k8s.io/client-go/rest"
 )
 
-type solverClientStub struct {
-	addArgs     []string
-	removeArgs  []string
-	listRecords []DNSTXTRecord
-	addErr      error
-	removeErr   error
-	listErr     error
-	addTTL      int
-}
-
-func (s *solverClientStub) ListTXTRecords(domain, name string) ([]DNSTXTRecord, error) {
-	return s.listRecords, s.listErr
-}
-
-func (s *solverClientStub) AddTXTRecord(domain, name, value string, ttl int) error {
-	s.addArgs = []string{domain, name, value}
-	s.addTTL = ttl
-	return s.addErr
-}
-
-func (s *solverClientStub) RemoveTXTRecord(domain, name string) error {
-	s.removeArgs = []string{domain, name}
-	return s.removeErr
-}
-
-func newTestSolver(stub SolverClient) *Solver {
+func TestSolver_NameAndLogLevel(t *testing.T) {
+	t.Parallel()
 	s := NewSolver()
-	s.client = stub
-	return s
-}
-
-func TestSolverPresentNoRecord(t *testing.T) {
-	stub := &solverClientStub{}
-	solver := newTestSolver(stub)
-
-	ch := &cmacme.ChallengeRequest{
-		ResolvedFQDN: "_acme-challenge.example.com.",
-		ResolvedZone: "example.com.",
-		Key:          "token",
+	if s.Name() != "spaceship" {
+		t.Errorf("Name() = %q, want spaceship", s.Name())
 	}
-
-	if err := solver.Present(ch); err != nil {
-		t.Fatalf("Present error: %v", err)
+	if err := s.SetLogLevel("debug"); err != nil {
+		t.Errorf("SetLogLevel(debug) = %v", err)
 	}
-	if len(stub.addArgs) != 3 {
-		t.Fatalf("addArgs len = %d", len(stub.addArgs))
-	}
-	if stub.addArgs[0] != "example.com" || stub.addArgs[1] != "_acme-challenge" || stub.addArgs[2] != "token" {
-		t.Fatalf("addArgs = %#v", stub.addArgs)
-	}
-	if stub.addTTL != 60 {
-		t.Fatalf("addTTL = %d", stub.addTTL)
+	if err := s.SetLogLevel("loud"); err == nil {
+		t.Error("SetLogLevel(loud) = nil, want error")
 	}
 }
 
-func TestSolverPresentRecordAlreadyExists(t *testing.T) {
-	stub := &solverClientStub{
-		listRecords: []DNSTXTRecord{
-			{Type: "TXT", Name: "_acme-challenge", Value: "token"},
-		},
+func TestSolver_InitializeBuildsKubeClient(t *testing.T) {
+	t.Parallel()
+	s := NewSolver()
+	if err := s.Initialize(&restclient.Config{Host: "https://127.0.0.1:0"}, nil); err != nil || s.kube == nil {
+		t.Fatalf("Initialize = %v, kube set = %v", err, s.kube != nil)
 	}
-	solver := newTestSolver(stub)
-
-	ch := &cmacme.ChallengeRequest{
-		ResolvedFQDN: "_acme-challenge.example.com.",
-		ResolvedZone: "example.com.",
-		Key:          "token",
-	}
-
-	if err := solver.Present(ch); err != nil {
-		t.Fatalf("Present error: %v", err)
-	}
-	if len(stub.addArgs) != 0 {
-		t.Fatalf("AddTXTRecord should not be called when record already exists, addArgs = %#v", stub.addArgs)
+	if err := s.Initialize(&restclient.Config{Host: "https://127.0.0.1:0", QPS: 1, Burst: -1}, nil); err == nil {
+		t.Error("Initialize with an invalid rate limit = nil, want error")
 	}
 }
 
-func TestSolverPresentRecordDifferentValue(t *testing.T) {
-	stub := &solverClientStub{
-		listRecords: []DNSTXTRecord{
-			{Type: "TXT", Name: "_acme-challenge", Value: "old-token"},
-		},
+func TestSolver_PresentAddsBesideOtherValue(t *testing.T) {
+	t.Parallel()
+	api := newFakeAPI(t)
+	api.seed(txt("_acme-challenge", "old-token"))
+	if err := api.solver(nil).Present(challenge(challengeFQDN, "example.com.", "new-token")); err != nil {
+		t.Fatalf("Present: %v", err)
 	}
-	solver := newTestSolver(stub)
-
-	ch := &cmacme.ChallengeRequest{
-		ResolvedFQDN: "_acme-challenge.example.com.",
-		ResolvedZone: "example.com.",
-		Key:          "new-token",
-	}
-
-	if err := solver.Present(ch); err != nil {
-		t.Fatalf("Present error: %v", err)
-	}
-	if len(stub.addArgs) != 3 || stub.addArgs[2] != "new-token" {
-		t.Fatalf("addArgs = %#v", stub.addArgs)
+	if got := api.txtValues("_acme-challenge"); !slices.Equal(got, []string{"old-token", "new-token"}) {
+		t.Errorf("TXT values = %q, want [old-token new-token]", got)
 	}
 }
 
-func TestSolverCleanUp(t *testing.T) {
-	stub := &solverClientStub{}
-	solver := newTestSolver(stub)
-
-	ch := &cmacme.ChallengeRequest{
-		ResolvedFQDN: "_acme-challenge.example.com.",
-		ResolvedZone: "example.com.",
-		Key:          "token",
+func TestSolver_ListErrorSendsNoWrite(t *testing.T) {
+	t.Parallel()
+	api := newFakeAPI(t)
+	api.seed(txt("_acme-challenge", "v"))
+	api.fail(http.MethodGet, http.StatusBadRequest, 2)
+	s := api.solver(nil)
+	if err := s.Present(challenge(challengeFQDN, "example.com.", "w")); err == nil {
+		t.Error("Present with a failing list = nil, want error")
 	}
-
-	if err := solver.CleanUp(ch); err != nil {
-		t.Fatalf("CleanUp error: %v", err)
+	if err := s.CleanUp(challenge(challengeFQDN, "example.com.", "v")); err == nil {
+		t.Error("CleanUp with a failing list = nil, want error")
 	}
-	if len(stub.removeArgs) != 2 {
-		t.Fatalf("removeArgs len = %d", len(stub.removeArgs))
-	}
-	if stub.removeArgs[0] != "example.com" || stub.removeArgs[1] != "_acme-challenge" {
-		t.Fatalf("removeArgs = %#v", stub.removeArgs)
+	if p, d := len(api.requests(http.MethodPut)), len(api.requests(http.MethodDelete)); p+d != 0 {
+		t.Errorf("PUTs, DELETEs = %d, %d, want 0, 0", p, d)
 	}
 }
 
-func TestSolverInitializeBuildsKubeClient(t *testing.T) {
-	solver := NewSolver()
-	// An empty rest.Config will fail TLS setup — we just verify Initialize
-	// attempts to build a kube client (returns an error rather than silently
-	// doing nothing as before).
-	err := solver.Initialize(&restclient.Config{Host: "https://127.0.0.1:0"}, make(chan struct{}))
-	// kubernetes.NewForConfig does not dial; it only validates the config.
-	// With a valid (if unreachable) host it should succeed.
-	if err != nil {
-		t.Fatalf("Initialize error: %v", err)
-	}
-	if solver.kube == nil {
-		t.Fatal("expected kube clientset to be set after Initialize")
+func TestSolver_CleanUpDeleteErrorReturned(t *testing.T) {
+	t.Parallel()
+	api := newFakeAPI(t)
+	api.seed(txt("_acme-challenge", "v"))
+	api.fail(http.MethodDelete, http.StatusForbidden, 1)
+	if err := api.solver(nil).CleanUp(challenge(challengeFQDN, "example.com.", "v")); err == nil || !strings.Contains(err.Error(), "403") {
+		t.Errorf("CleanUp error = %v, want HTTP 403", err)
 	}
 }
 
-func TestSolverPresentListError(t *testing.T) {
-	wantErr := errors.New("list error")
-	stub := &solverClientStub{listErr: wantErr}
-	solver := newTestSolver(stub)
-
-	ch := &cmacme.ChallengeRequest{
-		ResolvedFQDN: "_acme-challenge.example.com.",
-		ResolvedZone: "example.com.",
-		Key:          "token",
+func TestSolver_CleanUpNothingToDelete(t *testing.T) {
+	t.Parallel()
+	api := newFakeAPI(t)
+	api.seed(txt("_acme-challenge", "other"))
+	s := api.solver(nil)
+	if err := s.CleanUp(challenge(challengeFQDN, "example.com.", "v")); err != nil {
+		t.Errorf("CleanUp with no match = %v, want nil", err)
 	}
-
-	err := solver.Present(ch)
-	if !errors.Is(err, wantErr) {
-		t.Fatalf("Present error = %v, want %v", err, wantErr)
+	if err := s.CleanUp(challenge("_acme-challenge.missing.org.", "missing.org.", "v")); err != nil {
+		t.Errorf("CleanUp in an unknown zone = %v, want nil", err)
 	}
-	if len(stub.addArgs) != 0 {
-		t.Fatalf("AddTXTRecord should not be called when ListTXTRecords returns error, addArgs = %#v", stub.addArgs)
+	if n := len(api.requests(http.MethodDelete)); n != 0 {
+		t.Errorf("DELETEs = %d, want 0", n)
 	}
 }
 
-func TestSolverCleanUpError(t *testing.T) {
-	wantErr := errors.New("remove error")
-	stub := &solverClientStub{removeErr: wantErr}
-	solver := newTestSolver(stub)
-
-	ch := &cmacme.ChallengeRequest{
-		ResolvedFQDN: "_acme-challenge.example.com.",
-		ResolvedZone: "example.com.",
-		Key:          "token",
+func TestSolver_SecretErrors(t *testing.T) {
+	t.Parallel()
+	api := newFakeAPI(t)
+	s := api.solver(nil)
+	for _, raw := range []string{
+		`{"apiKeyRef":{"name":"spaceship-credentials","key":"nope"},"apiSecretRef":{"name":"spaceship-credentials","key":"api-secret"}}`,
+		`{"apiKeyRef":{"name":"spaceship-credentials","key":"api-key"},"apiSecretRef":{"name":"absent","key":"api-secret"}}`,
+	} {
+		ch := challenge(challengeFQDN, "example.com.", "v")
+		ch.Config = &extapi.JSON{Raw: []byte(raw)}
+		if err := s.Present(ch); err == nil || !strings.Contains(err.Error(), "load secret") {
+			t.Errorf("Present error = %v, want a Secret error", err)
+		}
 	}
+	if n := len(api.requests(http.MethodGet)); n != 0 {
+		t.Errorf("GETs = %d, want 0", n)
+	}
+}
 
-	err := solver.CleanUp(ch)
-	if !errors.Is(err, wantErr) {
-		t.Fatalf("CleanUp error = %v, want %v", err, wantErr)
+// TestSolver_NeverLogsCredentialsOrValue checks debug logs and returned errors on both
+// the success and the failure path.
+func TestSolver_NeverLogsCredentialsOrValue(t *testing.T) {
+	t.Parallel()
+	const value = "private-challenge-value"
+	api := newFakeAPI(t)
+	var logs bytes.Buffer
+	s := api.solver(&logs)
+	var errs []error
+	errs = append(errs, s.Present(challenge(challengeFQDN, "example.com.", value)),
+		s.CleanUp(challenge(challengeFQDN, "example.com.", value)))
+	api.fail(http.MethodGet, http.StatusBadRequest, 2)
+	errs = append(errs, s.Present(challenge(challengeFQDN, "example.com.", value)),
+		s.CleanUp(challenge(challengeFQDN, "example.com.", value)))
+	if errs[0] != nil || errs[1] != nil || errs[2] == nil || errs[3] == nil {
+		t.Fatalf("errors = %v, want nil, nil, error, error", errs)
+	}
+	text := logs.String()
+	for _, err := range errs[2:] {
+		text += err.Error()
+	}
+	if !strings.Contains(logs.String(), challengeFQDN) {
+		t.Errorf("logs lack the fqdn: %s", logs.String())
+	}
+	for _, s := range []string{testKey, testSecret, value} {
+		if strings.Contains(text, s) {
+			t.Errorf("logs or errors contain %q:\n%s", s, text)
+		}
 	}
 }

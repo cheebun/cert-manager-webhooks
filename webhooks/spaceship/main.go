@@ -6,8 +6,8 @@ import (
 	"os"
 	_ "time/tzdata"
 
-	"github.com/cheebun/cert-manager-webhooks/webhooks/spaceship/spaceship"
 	"github.com/cert-manager/cert-manager/pkg/acme/webhook/cmd"
+	"github.com/cheebun/cert-manager-webhooks/webhooks/spaceship/spaceship"
 	_ "golang.org/x/crypto/x509roots/fallback"
 )
 

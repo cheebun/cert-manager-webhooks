@@ -10,180 +10,140 @@ import (
 	"io"
 	"net/http"
 	"net/url"
-	"time"
+	"strconv"
+	"strings"
+
+	"github.com/cheebun/cert-manager-webhooks/pkg/webhook"
 )
 
-// defaultHTTPClient is used when Client.HTTPClient is nil.
-// A 30-second timeout prevents a hung Spaceship API from blocking the webhook.
-var defaultHTTPClient = &http.Client{Timeout: 30 * time.Second}
+const defaultBaseURL = "https://spaceship.dev/api"
 
-type Client struct {
-	APIKey     string
-	APISecret  string
-	HTTPClient *http.Client
-}
-
-func NewClient(apiKey, apiSecret string, httpClient *http.Client) *Client {
-	return &Client{
-		APIKey:     apiKey,
-		APISecret:  apiSecret,
-		HTTPClient: httpClient,
-	}
-}
-
-type DNSSaveRequest struct {
-	Force bool           `json:"force"`
-	Items []DNSTXTRecord `json:"items"`
-}
-
-type DNSTXTRecord struct {
+// item is one resource record as the API sends and accepts it. Records of other types
+// decode with an empty Value; the store filters them out.
+type item struct {
 	Type  string `json:"type"`
-	Value string `json:"value"`
 	Name  string `json:"name"`
+	Value string `json:"value"`
 	TTL   int    `json:"ttl,omitempty"`
 }
 
-type DNSListResponse struct {
-	Items      []DNSTXTRecord `json:"items"`
-	TotalItems int            `json:"totalItems"`
+// APIError is a non-2xx answer from the Spaceship API.
+type APIError struct {
+	Status      int
+	Code        string // spaceship-error-code header
+	OperationID string // spaceship-operation-id header, for Spaceship support
+	Detail      string // problem+json detail, TXT value redacted
 }
 
-func (c *Client) AddTXTRecord(domain, name, value string, ttl int) error {
-	record := DNSTXTRecord{
-		Type:  "TXT",
-		Name:  name,
-		Value: value,
-		TTL:   ttl,
-	}
+func (e *APIError) Error() string {
+	return fmt.Sprintf("spaceship API: HTTP %d %s (operation %s): %s", e.Status, e.Code, e.OperationID, e.Detail)
+}
 
-	request := DNSSaveRequest{
-		Force: true,
-		Items: []DNSTXTRecord{record},
-	}
+// client calls /v1/dns/records/{domain}. Errors worth retrying are marked with
+// webhook.Retryable: transport errors and the statuses webhook.IsRetryableStatus accepts.
+type client struct {
+	hc                   *http.Client
+	baseURL, key, secret string
+}
 
-	payload, err := json.Marshal(request)
-	if err != nil {
-		return fmt.Errorf("failed to marshal add request: %w", err)
-	}
-	req, err := http.NewRequestWithContext(context.Background(), http.MethodPut,
-		fmt.Sprintf("https://spaceship.dev/api/v1/dns/records/%s", domain),
-		bytes.NewBuffer(payload))
-	if err != nil {
-		return fmt.Errorf("failed to create add request: %w", err)
-	}
-	req.Header.Set("X-API-Key", c.APIKey)
-	req.Header.Set("X-API-Secret", c.APISecret)
-	req.Header.Set("Content-Type", "application/json")
+func newClient(hc *http.Client, baseURL, key, secret string) *client {
+	return &client{hc: hc, baseURL: strings.TrimSuffix(baseURL, "/"), key: key, secret: secret}
+}
 
-	resp, err := c.httpClient().Do(req)
+// list returns one page of the zone, every type, and the zone's total record count.
+func (c *client) list(ctx context.Context, domain string, take, skip int) ([]item, int, error) {
+	var resp struct {
+		Items []item `json:"items"`
+		Total int    `json:"total"`
+	}
+	q := url.Values{"take": {strconv.Itoa(take)}, "skip": {strconv.Itoa(skip)}}
+	err := c.do(ctx, http.MethodGet, domain, q, nil, "", &resp)
+	return resp.Items, resp.Total, err
+}
+
+// put adds it; force stays false so the API's conflict checker stays on.
+func (c *client) put(ctx context.Context, domain string, it item) error {
+	body := struct {
+		Force bool   `json:"force"`
+		Items []item `json:"items"`
+	}{Items: []item{it}}
+	return c.do(ctx, http.MethodPut, domain, nil, body, it.Value, nil)
+}
+
+// delete removes exactly it.
+func (c *client) delete(ctx context.Context, domain string, it item) error {
+	return c.do(ctx, http.MethodDelete, domain, nil, []item{it}, it.Value, nil)
+}
+
+// do sends one request and decodes a 2xx JSON answer into out (if not nil). redact is
+// removed from the API's error detail, which may echo the request.
+func (c *client) do(ctx context.Context, method, domain string, q url.Values, body any, redact string, out any) error {
+	u := c.baseURL + "/v1/dns/records/" + url.PathEscape(domain)
+	if len(q) > 0 {
+		u += "?" + q.Encode()
+	}
+	var rd io.Reader
+	if body != nil {
+		b, err := json.Marshal(body)
+		if err != nil {
+			return fmt.Errorf("spaceship: encode %s request: %w", method, err)
+		}
+		rd = bytes.NewReader(b)
+	}
+	req, err := http.NewRequestWithContext(ctx, method, u, rd)
 	if err != nil {
-		return err
+		return fmt.Errorf("spaceship: build %s request: %w", method, err)
+	}
+	req.Header.Set("X-API-Key", c.key)
+	req.Header.Set("X-API-Secret", c.secret)
+	req.Header.Set("Accept", "application/json")
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	resp, err := c.hc.Do(req)
+	if err != nil {
+		if ctx.Err() != nil {
+			return err
+		}
+		return webhook.Retryable(err) // *url.Error: carries the URL, never the headers
 	}
 	defer func() { _ = resp.Body.Close() }()
-
-	if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusNoContent {
-		return fmt.Errorf("failed to add TXT record: %s", responseDetail(resp))
+	if resp.StatusCode < 200 || resp.StatusCode > 299 {
+		e := &APIError{
+			Status:      resp.StatusCode,
+			Code:        resp.Header.Get("spaceship-error-code"),
+			OperationID: resp.Header.Get("spaceship-operation-id"),
+			Detail:      detail(resp.Body),
+		}
+		if redact != "" {
+			e.Detail = strings.ReplaceAll(e.Detail, redact, "[redacted]")
+		}
+		if webhook.IsRetryableStatus(resp.StatusCode) {
+			return webhook.Retryable(e)
+		}
+		return e
 	}
-
-	return nil
-}
-
-// ListTXTRecords returns all TXT records for the given host name under domain.
-func (c *Client) ListTXTRecords(domain, name string) ([]DNSTXTRecord, error) {
-	params := url.Values{}
-	params.Set("take", "100")
-	params.Set("type", "TXT")
-	params.Set("name", name)
-
-	rawURL := fmt.Sprintf("https://spaceship.dev/api/v1/dns/records/%s?%s", domain, params.Encode())
-	req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, rawURL, nil)
-	if err != nil {
-		return nil, fmt.Errorf("failed to create list request: %w", err)
-	}
-	req.Header.Set("X-API-Key", c.APIKey)
-	req.Header.Set("X-API-Secret", c.APISecret)
-
-	resp, err := c.httpClient().Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer func() { _ = resp.Body.Close() }()
-
-	if resp.StatusCode == http.StatusNotFound {
-		return nil, nil
-	}
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("failed to list TXT records: %s", responseDetail(resp))
-	}
-
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return nil, err
-	}
-
-	var listResp DNSListResponse
-	if err := json.Unmarshal(body, &listResp); err != nil {
-		return nil, fmt.Errorf("failed to parse list response: %w", err)
-	}
-
-	return listResp.Items, nil
-}
-
-// RemoveTXTRecord lists all TXT records for name under domain and deletes them all,
-// regardless of value — consistent with namesilo/tencent CleanUp behaviour.
-func (c *Client) RemoveTXTRecord(domain, name string) error {
-	records, err := c.ListTXTRecords(domain, name)
-	if err != nil {
-		return err
-	}
-	if len(records) == 0 {
+	if out == nil {
 		return nil
 	}
-
-	payload, err := json.Marshal(records)
-	if err != nil {
-		return fmt.Errorf("failed to marshal remove request: %w", err)
+	if err := json.NewDecoder(resp.Body).Decode(out); err != nil {
+		return fmt.Errorf("spaceship: decode %s response: %w", method, err)
 	}
-	req, err := http.NewRequestWithContext(context.Background(), http.MethodDelete,
-		fmt.Sprintf("https://spaceship.dev/api/v1/dns/records/%s", domain),
-		bytes.NewBuffer(payload))
-	if err != nil {
-		return fmt.Errorf("failed to create remove request: %w", err)
-	}
-	req.Header.Set("X-API-Key", c.APIKey)
-	req.Header.Set("X-API-Secret", c.APISecret)
-	req.Header.Set("Content-Type", "application/json")
-
-	resp, err := c.httpClient().Do(req)
-	if err != nil {
-		return err
-	}
-	defer func() { _ = resp.Body.Close() }()
-
-	if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusNoContent {
-		return fmt.Errorf("failed to remove TXT record: %s", responseDetail(resp))
-	}
-
 	return nil
 }
 
-func (c *Client) httpClient() *http.Client {
-	if c.HTTPClient != nil {
-		return c.HTTPClient
+// detail returns the problem+json detail, or the start of a body that is not one.
+func detail(r io.Reader) string {
+	b, _ := io.ReadAll(io.LimitReader(r, 4096))
+	var p struct {
+		Detail string `json:"detail"`
 	}
-	return defaultHTTPClient
-}
-
-func responseDetail(resp *http.Response) string {
-	if resp == nil {
-		return "no response"
+	if json.Unmarshal(b, &p) == nil && p.Detail != "" {
+		return p.Detail
 	}
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return resp.Status
+	s := strings.TrimSpace(string(b))
+	if len(s) > 200 {
+		s = s[:200] + "..."
 	}
-	if len(body) == 0 {
-		return resp.Status
-	}
-	return fmt.Sprintf("%s: %s", resp.Status, string(body))
+	return s
 }

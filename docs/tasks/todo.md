@@ -72,7 +72,7 @@ fake and failing tests; phase b implements. One commit per provider after verifi
 - [~] D-tencent.a · [~] D-tencent.b
 - [~] D-namesilo.a · [~] D-namesilo.b
 - [~] D-alidns.a · [~] D-alidns.b
-- [~] D-spaceship.a · [~] D-spaceship.b
+- [x] D-spaceship.a · [x] D-spaceship.b
 - [ ] **D-tencent-real** (maintainer) conformance + acmetest on DNSPod
 
 ## E — repo-wiring ([spec](../spec/SPEC-repo-wiring.md)) (depends: C-gate, all D-p.b)
