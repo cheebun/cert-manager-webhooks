@@ -81,13 +81,13 @@ fake and failing tests; phase b implements. One commit per provider after verifi
 - [x] **E2** CI matrices, `GOWORK=off`, gating govulncheck, actionlint, helm template — `build.yml`, `lint.yml`
 - [x] **E3** Release config + volcengine job + chart annotations — `release-please-config.json`, `.release-please-manifest.json`, `release-please.yml`, `charts/*/values.yaml`
 - [x] **E4** README providers, layout, install example
-- [ ] **E-gate** — blocked: govulncheck finds 5–15 reachable vulnerabilities in pkg/webhook and the four old providers (pre-existing, cert-manager v1.19.4 deps); cleared by F
+- [x] **E-gate** (2026-12-03: six modules build/vet/tidy/race/lint/govulncheck v1.10.0 clean, five charts lint+template, actionlint clean)
 
 ## F — toolchain-upgrade ([spec](../spec/SPEC-toolchain-upgrade.md)) (depends: E-gate)
 
 - [x] **F0** Re-verify every version in the spec table
 - [x] **F1** `pkg/webhook` + `go.work` · [x] **F2–F6** one per provider (parallel) · [x] **F7** CI action/linter versions
-- [ ] **F-gate** + maintainer re-runs tencent and volcengine integration
+- [x] **F-gate** + maintainer re-runs tencent and volcengine integration
 
 ## G — docs-alignment ([spec](../spec/SPEC-docs-alignment.md)) (depends: F-gate)
 
