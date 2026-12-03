@@ -276,6 +276,20 @@ returns everything else unchanged.
 - CI with real credentials: `repo-wiring` decides; integration stays manual.
 - CI matrix, release-please package, README table: `repo-wiring`.
 
+## Pinned from documentation (C3, 2026-12-03; confirm in C-real)
+
+| Meaning | Code / CodeN | HTTP | Source |
+|---|---|---|---|
+| Duplicate on Create → `ErrRecordExists` | `ErrDBDuplicated` / 400103 | 409 | volcengine.com/docs/6758/155089, /155104 |
+| Not found on Delete → `nil` | `ErrDBNotFound` / 400104 | 400 | /6758/155089, /155105 |
+| Throttling → retry | `FlowLimitExceeded` / 100018 | 429 | volcengine.com/docs/6369/68677 |
+| Internal → retry | `ErrInternalServer` 500100; gateway `InternalError` 100014, `InternalServiceTimeout` 100016, `ServiceUnavailableTemp` 100019, `InternalServiceError` 100023 | 5xx | /6758/155089, /6369/68677 |
+
+`ListRecords` accepts up to 500 per page (/6758/155109); the store uses 100. Tests run
+against an httptest TLS server, so no scheme override exists. `Create` strips the TXT value
+from provider error messages. Explicitly empty optional config fields and `ttl: 0` are
+rejected; absent ones get defaults.
+
 ## Open Questions
 
 None blocking. Two facts are confirmed only during implementation and recorded back into

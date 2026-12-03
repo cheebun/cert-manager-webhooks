@@ -6,4 +6,5 @@ use (
 	./webhooks/namesilo
 	./webhooks/spaceship
 	./webhooks/tencent
+	./webhooks/volcengine
 )
