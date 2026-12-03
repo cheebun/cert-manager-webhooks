@@ -2,6 +2,19 @@ apiVersion: v1
 entries:
   alidns-webhook:
   - apiVersion: v2
+    appVersion: 1.1.0
+    created: "2026-12-03T16:05:06.48708661Z"
+    description: cert-manager ACME DNS01 webhook solver for Alibaba Cloud DNS (Alidns)
+    digest: 84acd97d148093ece697aaf2fe2463058d1aae670807352ce7cdcc8e469fb680
+    home: https://github.com/cheebun/cert-manager-webhooks
+    name: alidns-webhook
+    sources:
+    - https://github.com/cheebun/cert-manager-webhooks
+    type: application
+    urls:
+    - https://github.com/cheebun/cert-manager-webhooks/releases/download/alidns-webhook-1.1.0/alidns-webhook-1.1.0.tgz
+    version: 1.1.0
+  - apiVersion: v2
     appVersion: 0.1.0
     created: "2026-08-12T10:25:13.928939571Z"
     description: cert-manager ACME DNS01 webhook solver for Alibaba Cloud DNS (Alidns)
@@ -16,6 +29,15 @@ entries:
     version: 0.1.0
   namesilo-webhook:
   - apiVersion: v1
+    appVersion: 1.1.0
+    created: "2026-12-03T16:05:06.640448354Z"
+    description: namesilo cert-manager-webhook
+    digest: d077fa1a8c3d77686acfcd642dadd3873dc356359e2805ecb2eac764ca571636
+    name: namesilo-webhook
+    urls:
+    - https://github.com/cheebun/cert-manager-webhooks/releases/download/namesilo-webhook-1.1.0/namesilo-webhook-1.1.0.tgz
+    version: 1.1.0
+  - apiVersion: v1
     appVersion: 0.1.0
     created: "2026-08-12T10:25:14.194127087Z"
     description: namesilo cert-manager-webhook
@@ -25,6 +47,16 @@ entries:
     - https://github.com/cheebun/cert-manager-webhooks/releases/download/namesilo-webhook-0.1.0/namesilo-webhook-0.1.0.tgz
     version: 0.1.0
   spaceship-webhook:
+  - apiVersion: v2
+    appVersion: 1.1.0
+    created: "2026-12-03T16:05:06.784843845Z"
+    description: cert-manager webhook solver for Spaceship DNS
+    digest: f8f47586c11c4fc29eb6ebd7f7cfbc7b9178960d0a4717117e4ed0176d78b64d
+    name: spaceship-webhook
+    type: application
+    urls:
+    - https://github.com/cheebun/cert-manager-webhooks/releases/download/spaceship-webhook-1.1.0/spaceship-webhook-1.1.0.tgz
+    version: 1.1.0
   - apiVersion: v2
     appVersion: 0.1.0
     created: "2026-08-12T10:25:14.392224999Z"
@@ -37,6 +69,16 @@ entries:
     version: 0.1.0
   tencent-webhook:
   - apiVersion: v2
+    appVersion: 1.1.0
+    created: "2026-12-03T16:05:06.942822407Z"
+    description: cert-manager webhook solver for Tencent DNSPod
+    digest: 71247ee5ba9875422a0ed3a71de571e39a5f626ccc2ec223a80022eeead63805
+    name: tencent-webhook
+    type: application
+    urls:
+    - https://github.com/cheebun/cert-manager-webhooks/releases/download/tencent-webhook-1.1.0/tencent-webhook-1.1.0.tgz
+    version: 1.1.0
+  - apiVersion: v2
     appVersion: 0.1.0
     created: "2026-08-12T10:25:14.565064087Z"
     description: cert-manager webhook solver for Tencent DNSPod
@@ -46,4 +88,15 @@ entries:
     urls:
     - https://github.com/cheebun/cert-manager-webhooks/releases/download/tencent-webhook-0.1.0/tencent-webhook-0.1.0.tgz
     version: 0.1.0
-generated: "2026-08-12T10:25:14.565068686Z"
+  volcengine-webhook:
+  - apiVersion: v2
+    appVersion: 1.0.0
+    created: "2026-12-03T16:05:07.140150971Z"
+    description: cert-manager webhook solver for Volcengine DNS (TrafficRoute)
+    digest: 171f953f28e78522d0fc2959d1ba7385c8f47ed2e4d8cd13756d1babc1847e85
+    name: volcengine-webhook
+    type: application
+    urls:
+    - https://github.com/cheebun/cert-manager-webhooks/releases/download/volcengine-webhook-1.0.0/volcengine-webhook-1.0.0.tgz
+    version: 1.0.0
+generated: "2026-12-03T16:05:07.140169708Z"
