@@ -1,0 +1,6 @@
+{
+  "secretIdRef": { "name": "dnspod-test", "key": "secret-id" },
+  "secretKeyRef": { "name": "dnspod-test", "key": "secret-key" },
+  "recordLine": "默认",
+  "ttl": 600
+}

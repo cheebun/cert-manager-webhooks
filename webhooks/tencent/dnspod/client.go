@@ -3,74 +3,134 @@
 package dnspod
 
 import (
-	"context"
+	"errors"
 	"fmt"
+	"log/slog"
+	"net/http"
+	"regexp"
+	"slices"
+	"strconv"
 	"strings"
+	"time"
 
-	"github.com/cert-manager/cert-manager/pkg/acme/webhook/apis/acme/v1alpha1"
-	cmmeta "github.com/cert-manager/cert-manager/pkg/apis/meta/v1"
+	"github.com/cheebun/cert-manager-webhooks/pkg/webhook"
 	"github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/common"
+	terrors "github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/common/errors"
 	"github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/common/profile"
 	dnspod "github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/dnspod/v20210323"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
-func (s *Solver) loadSecretData(namespace string, ref cmmeta.SecretKeySelector) (string, error) {
-	secret, err := s.client.CoreV1().Secrets(namespace).Get(context.TODO(), ref.Name, metav1.GetOptions{})
-	if err != nil {
-		s.logErr(
-			err, "failed to get secret",
-			"namespace", namespace,
-			"name", ref.Name,
-		)
-		return "", err
-	}
-	data, ok := secret.Data[ref.Key]
-	if !ok {
-		s.log.Error(
-			"no data found in secret",
-			"key", ref.Key,
-			"namespace", namespace,
-			"name", ref.Name,
-		)
-		return "", fmt.Errorf("no data found for %q in secret '%s/%s'", ref.Key, namespace, ref.Name)
-	}
-	return strings.TrimSpace(string(data)), nil
+// DNSPod API 3.0 (version 2021-03-23) error codes and limits, from:
+//
+//	DescribeRecordList https://cloud.tencent.com/document/api/1427/56166
+//	CreateRecord       https://cloud.tencent.com/document/api/1427/56180
+//	DeleteRecord       https://cloud.tencent.com/document/api/1427/56176
+//	Error codes        https://cloud.tencent.com/document/api/1427/56192
+const (
+	codeNoDataOfRecord  = "ResourceNotFound.NoDataOfRecord"    // 记录列表为空 (list, delete)
+	codeRecordExists    = "InvalidParameter.DomainRecordExist" // 记录已经存在 (create)
+	codeRecordIDInvalid = "InvalidParameter.RecordIdInvalid"   // 记录编号错误 (delete of a gone record)
+	maxLimit            = 3000                                 // DescribeRecordList: 当前Limit最大支持3000
+)
+
+// Client-side codes of tencentcloud-sdk-go (common/client.go, common/http/response.go).
+const (
+	sdkNetworkError = "ClientError.NetworkError"
+	sdkHTTPStatus   = "ClientError.HttpStatusCodeError"
+)
+
+// retryCodes are the throttling codes (1427/56192), InternalError and network errors.
+var retryCodes = []string{
+	"RequestLimitExceeded",
+	"RequestLimitExceeded.RequestLimitExceeded",
+	"RequestLimitExceeded.UinLimitExceeded",
+	"RequestLimitExceeded.IPLimitExceeded",
+	"RequestLimitExceeded.GlobalRegionUinLimitExceeded",
+	"InternalError",
+	sdkNetworkError,
 }
 
-func (s *Solver) getConfigAndClient(ch *v1alpha1.ChallengeRequest) (*Config, dnspodAPI, error) {
-	cfg, err := loadConfig(ch.Config)
+// The SDK reports an HTTP status only as text: "...http status code: 503 ..." for a
+// non-200 JSON reply, or statusTransport's "http status 503" inside a network error.
+var statusRe = regexp.MustCompile(`http status (?:code: )?(\d{3})`)
+
+// statusTransport turns a retryable HTTP status into a transport error. The SDK parses
+// the body as JSON before it looks at the status, so a gateway's 502 page would
+// otherwise surface as a permanent ClientError.ParseJsonError without the status.
+type statusTransport struct{ base http.RoundTripper }
+
+func (t statusTransport) RoundTrip(r *http.Request) (*http.Response, error) {
+	resp, err := t.base.RoundTrip(r)
+	if err == nil && webhook.IsRetryableStatus(resp.StatusCode) {
+		_ = resp.Body.Close()
+		return nil, fmt.Errorf("http status %d", resp.StatusCode)
+	}
+	return resp, err //nolint:wrapcheck // transport errors pass through unchanged
+}
+
+// APIError is a DNSPod or SDK error. Message is dropped for SDK client errors, whose
+// text can carry the raw response body and with it TXT values.
+type APIError struct {
+	Code, Message, RequestID string
+	Status                   int // HTTP status of a non-200 response, else 0
+}
+
+func (e *APIError) Error() string {
+	var b strings.Builder
+	b.WriteString("dnspod api: " + e.Code)
+	if e.Status != 0 {
+		fmt.Fprintf(&b, " (http %d)", e.Status)
+	}
+	if e.Message != "" {
+		b.WriteString(": " + e.Message)
+	}
+	if e.RequestID != "" {
+		b.WriteString(" (request " + e.RequestID + ")")
+	}
+	return b.String()
+}
+
+// classify turns an SDK error into an *APIError, marked with webhook.Retryable when
+// worth retrying. Other errors are returned unchanged.
+func classify(err error) error {
+	sdk, ok := errors.AsType[*terrors.TencentCloudSDKError](err)
+	if !ok {
+		return err
+	}
+	e := &APIError{Code: sdk.Code, Message: sdk.Message, RequestID: sdk.RequestId}
+	if strings.HasPrefix(e.Code, "ClientError.") && e.Code != sdkNetworkError {
+		e.Message = ""
+	}
+	if m := statusRe.FindStringSubmatch(sdk.Message); (e.Code == sdkHTTPStatus || e.Code == sdkNetworkError) && m != nil {
+		e.Status, _ = strconv.Atoi(m[1])
+	}
+	if slices.Contains(retryCodes, e.Code) || webhook.IsRetryableStatus(e.Status) {
+		return webhook.Retryable(e)
+	}
+	return e
+}
+
+// isCode reports whether err carries one of the DNSPod error codes.
+func isCode(err error, codes ...string) bool {
+	e, ok := errors.AsType[*APIError](err)
+	return ok && slices.Contains(codes, e.Code)
+}
+
+// newStore builds a store with its own SDK client; clients are never shared between
+// requests, so no credential outlives the request that loaded it.
+func (s *Solver) newStore(secretID, secretKey, recordLine string, log *slog.Logger) (*store, error) {
+	cp := profile.NewClientProfile()
+	cp.HttpProfile.ReqTimeout = int(webhook.CallTimeout / time.Second)
+	if s.endpoint != "" {
+		cp.HttpProfile.Endpoint = s.endpoint
+	}
+	if s.scheme != "" {
+		cp.HttpProfile.Scheme = s.scheme
+	}
+	api, err := dnspod.NewClient(common.NewCredential(secretID, secretKey), "", cp)
 	if err != nil {
-		s.logErr(err, "failed to load config from challenge request")
-		return nil, nil, err
+		return nil, fmt.Errorf("dnspod: creating client: %w", err)
 	}
-
-	secretId, err := s.loadSecretData(ch.ResourceNamespace, cfg.SecretIdRef)
-	if err != nil {
-		s.logErr(err, "failed to load secret id from secret")
-		return nil, nil, err
-	}
-
-	secretKey, err := s.loadSecretData(ch.ResourceNamespace, cfg.SecretKeyRef)
-	if err != nil {
-		s.logErr(err, "failed to load secret key from secret")
-		return nil, nil, err
-	}
-
-	// Use a NUL byte as separator to avoid key collisions between
-	// credentials whose concatenation would otherwise be identical.
-	cacheKey := secretId + "\x00" + secretKey
-	if v, ok := s.dnsCache.Load(cacheKey); ok {
-		return cfg, v.(dnspodAPI), nil
-	}
-
-	credential := common.NewCredential(secretId, secretKey)
-	dnspodClient, err := dnspod.NewClient(credential, "", profile.NewClientProfile())
-	if err != nil {
-		s.logErr(err, "failed to create dnspod client")
-		return nil, nil, fmt.Errorf("creating dnspod client: %w", err)
-	}
-
-	s.dnsCache.Store(cacheKey, dnspodClient)
-	return cfg, dnspodClient, nil
+	api.WithHttpTransport(statusTransport{base: http.DefaultTransport})
+	return &store{api: api, line: recordLine, policy: s.policy, log: log}, nil
 }

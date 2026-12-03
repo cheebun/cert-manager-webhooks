@@ -322,6 +322,16 @@ Per provider, in this order (one provider at a time):
   NameSilo's 7207). Apex is sent as an empty `rrhost` (unverified). Integration env var:
   `NAMESILO_API_KEY`. The old `record_test.go` carried a `unit` build tag and never ran.
 
+- **tencent:** the SDK targets an httptest server through `HttpProfile.Endpoint` and
+  `Scheme` without patches. The SDK parses the body before checking the status, so a
+  transport wrapper (`WithHttpTransport`) turns 429/5xx into retryable transport errors.
+  Codes pinned from cloud.tencent.com/document/api/1427: `ResourceNotFound.NoDataOfRecord`
+  (empty list), `InvalidParameter.DomainRecordExist` (duplicate),
+  `InvalidParameter.RecordIdInvalid` (gone on delete, to confirm in the real run),
+  `RequestLimitExceeded*` and `InternalError` (retried); page limit 3000. SDK client-error
+  messages are dropped because they can carry TXT values. acmetest runs from
+  `main_test.go` with manifests in `testdata/tencent` (copy to `testdata/tencent.local`).
+
 ## Decisions (2026-12-01)
 
 - **Rewrite, not patch** (maintainer's call). Behaviour visible to users stays compatible:

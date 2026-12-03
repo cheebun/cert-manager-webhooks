@@ -69,7 +69,7 @@ fake and failing tests; phase b implements. One commit per provider after verifi
   - Acceptance: old files deleted; `config.go`, `client.go`, `store.go`, `solver.go`, `log.go`; all tests green; ≥ 80 %; every listed old behaviour re-covered.
   - Files: everything under `webhooks/<p>/<pkg>/`, `webhooks/<p>/main.go` (header only)
 
-- [~] D-tencent.a · [~] D-tencent.b
+- [x] D-tencent.a · [x] D-tencent.b
 - [x] D-namesilo.a · [x] D-namesilo.b
 - [~] D-alidns.a · [~] D-alidns.b
 - [x] D-spaceship.a · [x] D-spaceship.b

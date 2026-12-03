@@ -1,78 +1,103 @@
 // SPDX-License-Identifier: MIT
 
+// Package dnspod is a cert-manager DNS-01 webhook solver for Tencent Cloud DNSPod.
 package dnspod
 
 import (
+	"context"
 	"fmt"
 	"log/slog"
-	"sync"
+	"time"
 
 	"github.com/cert-manager/cert-manager/pkg/acme/webhook/apis/acme/v1alpha1"
-	"github.com/cert-manager/cert-manager/pkg/issuer/acme/dns/util"
+	"github.com/cheebun/cert-manager-webhooks/pkg/webhook"
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/rest"
 )
 
-// Solver implements the logic needed to 'present' an ACME challenge TXT record
-// for dnspod.
+// requestBudget bounds one Present or CleanUp, below kube-apiserver's 60 s request timeout.
+const requestBudget = 45 * time.Second
+
+// Solver implements cert-manager's webhook.Solver for DNSPod. It keeps no state between
+// requests besides the Kubernetes client: config, Secrets and the DNSPod client are
+// loaded per request.
 type Solver struct {
-	client    *kubernetes.Clientset
-	dnsCache  sync.Map // key: "secretId\x00secretKey" → dnspodAPI
-	log       *slog.Logger
-	logLevel  *slog.LevelVar
+	kube     kubernetes.Interface
+	log      *slog.Logger
+	logLevel *slog.LevelVar
+
+	// Test seams; NewSolver sets the production values.
+	endpoint, scheme string // "" means the SDK default (dnspod.tencentcloudapi.com, HTTPS)
+	budget           time.Duration
+	policy           webhook.Policy
 }
 
+// NewSolver returns a Solver logging JSON to stdout at info level.
 func NewSolver() *Solver {
-	log, logLevel := newLogger()
-	return &Solver{
-		log:      log,
-		logLevel: logLevel,
-	}
+	log, level := newLogger()
+	return &Solver{log: log, logLevel: level, budget: requestBudget, policy: webhook.DefaultPolicy}
 }
 
-// Name is used as the name for this DNS solver when referencing it on the ACME
-// Issuer resource.
-func (s *Solver) Name() string {
-	return "dnspod"
-}
+// Name is the solverName used in Issuer configs.
+func (s *Solver) Name() string { return "dnspod" }
 
-// Present is responsible for actually presenting the DNS record with the
-// DNS provider.
-func (s *Solver) Present(ch *v1alpha1.ChallengeRequest) error {
-	s.log.Info("present ACME DNS01 challenge", "fqdn", ch.ResolvedFQDN, "zone", ch.ResolvedZone)
-	cfg, dnspodClient, err := s.getConfigAndClient(ch)
+// Initialize creates the Kubernetes client used to read Secrets.
+func (s *Solver) Initialize(cfg *rest.Config, _ <-chan struct{}) error {
+	kube, err := kubernetes.NewForConfig(cfg)
 	if err != nil {
-		return err
+		return fmt.Errorf("dnspod: creating kubernetes client: %w", err)
 	}
-
-	return s.createTxtRecord(
-		dnspodClient,
-		util.UnFqdn(ch.ResolvedZone),
-		ch.ResolvedFQDN,
-		ch.Key,
-		cfg.RecordLine,
-		cfg.TTL,
-	)
-}
-
-// CleanUp should delete the relevant TXT record from the DNS provider console.
-func (s *Solver) CleanUp(ch *v1alpha1.ChallengeRequest) error {
-	s.log.Info("clean up relevant TXT record of ACME DNS01 challenge", "fqdn", ch.ResolvedFQDN, "zone", ch.ResolvedZone)
-	_, dnspodClient, err := s.getConfigAndClient(ch)
-	if err != nil {
-		return err
-	}
-
-	return s.ensureTxtRecordsDeleted(dnspodClient, util.UnFqdn(ch.ResolvedZone), ch.ResolvedFQDN, ch.Key)
-}
-
-// Initialize will be called when the webhook first starts.
-func (s *Solver) Initialize(kubeClientConfig *rest.Config, _ <-chan struct{}) error {
-	client, err := kubernetes.NewForConfig(kubeClientConfig)
-	if err != nil {
-		s.logErr(err, "Failed to create kubernetes client")
-		return fmt.Errorf("creating kubernetes client: %w", err)
-	}
-	s.client = client
+	s.kube = kube
 	return nil
+}
+
+// Present adds the challenge TXT record unless an equal value already exists.
+func (s *Solver) Present(ch *v1alpha1.ChallengeRequest) error {
+	return s.run("present", ch, func(ctx context.Context, st *store, cfg Config) error {
+		return webhook.EnsurePresent(ctx, st, ch.ResolvedZone, ch.ResolvedFQDN, ch.Key, cfg.TTL)
+	})
+}
+
+// CleanUp deletes the TXT records whose value equals the challenge value, and nothing else.
+func (s *Solver) CleanUp(ch *v1alpha1.ChallengeRequest) error {
+	return s.run("cleanup", ch, func(ctx context.Context, st *store, _ Config) error {
+		return webhook.EnsureAbsent(ctx, st, ch.ResolvedZone, ch.ResolvedFQDN, ch.Key)
+	})
+}
+
+// run loads config and credentials, builds a store and calls op under the request budget.
+func (s *Solver) run(op string, ch *v1alpha1.ChallengeRequest, f func(context.Context, *store, Config) error) error {
+	if ch == nil {
+		return fmt.Errorf("dnspod: %s: nil challenge request", op)
+	}
+	log := s.log.With("op", op, "zone", ch.ResolvedZone, "fqdn", ch.ResolvedFQDN)
+	ctx, cancel := context.WithTimeout(context.Background(), s.budget)
+	defer cancel()
+	if err := s.exec(ctx, ch, log, f); err != nil {
+		log.Error("dnspod "+op+" failed", "error", err)
+		return fmt.Errorf("dnspod: %s %s: %w", op, ch.ResolvedFQDN, err)
+	}
+	log.Info("dnspod " + op + " done")
+	return nil
+}
+
+func (s *Solver) exec(ctx context.Context, ch *v1alpha1.ChallengeRequest, log *slog.Logger,
+	f func(context.Context, *store, Config) error) error {
+	cfg, err := loadConfig(ch.Config)
+	if err != nil {
+		return err
+	}
+	id, err := webhook.LoadSecretValue(ctx, s.kube, ch.ResourceNamespace, cfg.SecretIDRef)
+	if err != nil {
+		return err
+	}
+	key, err := webhook.LoadSecretValue(ctx, s.kube, ch.ResourceNamespace, cfg.SecretKeyRef)
+	if err != nil {
+		return err
+	}
+	st, err := s.newStore(id, key, cfg.RecordLine, log)
+	if err != nil {
+		return err
+	}
+	return f(ctx, st, cfg)
 }

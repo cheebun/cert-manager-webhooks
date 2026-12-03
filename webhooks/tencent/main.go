@@ -6,8 +6,8 @@ import (
 	"os"
 	_ "time/tzdata"
 
-	"github.com/cheebun/cert-manager-webhooks/webhooks/tencent/dnspod"
 	"github.com/cert-manager/cert-manager/pkg/acme/webhook/cmd"
+	"github.com/cheebun/cert-manager-webhooks/webhooks/tencent/dnspod"
 	_ "golang.org/x/crypto/x509roots/fallback"
 )
 

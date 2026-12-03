@@ -11,43 +11,46 @@ import (
 )
 
 const (
-	defaultTTL = 600
+	defaultTTL        = 600
+	defaultRecordLine = "默认"
 )
 
-// Config represents the configuration of dnspod resolver
+// Config is the solver config. Field names and defaults match earlier releases and
+// imroc/cert-manager-webhook-dnspod; unknown fields are ignored so running Issuers keep
+// working.
 type Config struct {
-	TTL          *uint64                  `json:"ttl"`
+	TTL          int                      `json:"ttl"`
 	RecordLine   string                   `json:"recordLine"`
-	SecretIdRef  cmmeta.SecretKeySelector `json:"secretIdRef"`
+	SecretIDRef  cmmeta.SecretKeySelector `json:"secretIdRef"`
 	SecretKeyRef cmmeta.SecretKeySelector `json:"secretKeyRef"`
 }
 
-// loadConfig is a small helper function that decodes JSON configuration into
-// the typed config struct.
-func loadConfig(cfgJSON *extapi.JSON) (*Config, error) {
-	ttl := uint64(defaultTTL)
-	cfg := &Config{TTL: &ttl}
-	if cfgJSON == nil {
-		return cfg, nil
+// loadConfig decodes and validates the solver config, applying the defaults.
+func loadConfig(raw *extapi.JSON) (Config, error) {
+	cfg := Config{TTL: defaultTTL}
+	if raw != nil {
+		if err := json.Unmarshal(raw.Raw, &cfg); err != nil {
+			return Config{}, fmt.Errorf("decoding solver config: %w", err)
+		}
 	}
-	if err := json.Unmarshal(cfgJSON.Raw, &cfg); err != nil {
-		return nil, fmt.Errorf("error decoding solver config: %w", err)
+	if cfg.RecordLine == "" {
+		cfg.RecordLine = defaultRecordLine
 	}
-	if err := validateSecretKeySelector(&cfg.SecretIdRef); err != nil {
-		return nil, fmt.Errorf("invalid secretIdRef: %w", err)
+	if cfg.TTL < 1 {
+		return Config{}, fmt.Errorf("solver config: ttl must be positive, got %d", cfg.TTL)
 	}
-	if err := validateSecretKeySelector(&cfg.SecretKeyRef); err != nil {
-		return nil, fmt.Errorf("invalid secretKeyRef: %w", err)
+	if err := requireRef("secretIdRef", cfg.SecretIDRef); err != nil {
+		return Config{}, err
+	}
+	if err := requireRef("secretKeyRef", cfg.SecretKeyRef); err != nil {
+		return Config{}, err
 	}
 	return cfg, nil
 }
 
-func validateSecretKeySelector(s *cmmeta.SecretKeySelector) error {
-	if s.Name == "" {
-		return ErrNeedSecretName
-	}
-	if s.Key == "" {
-		return ErrNeedSecretKey
+func requireRef(field string, ref cmmeta.SecretKeySelector) error {
+	if ref.Name == "" || ref.Key == "" {
+		return fmt.Errorf("solver config: %s.name and %s.key are required", field, field)
 	}
 	return nil
 }
