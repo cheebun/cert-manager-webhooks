@@ -89,3 +89,17 @@ jobs:
 
       - name: Run actionlint
         run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+
+  spdx:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check SPDX headers
+        run: |
+          missing=$(git ls-files '*.go' | while read -r f; do head -1 "$f" | grep -qx '// SPDX-License-Identifier: MIT' || echo "$f"; done)
+          if [ -n "$missing" ]; then
+            echo "missing SPDX header:"
+            echo "$missing"
+            exit 1
+          fi
