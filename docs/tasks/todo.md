@@ -50,7 +50,7 @@ Status legend: `[ ]` open, `[~]` running, `[x]` verified. Plan: [plan.md](plan.m
 - [x] **C6** Integration tests + testdata (depends: C4)
   - Files: `main_test.go`, `volcengine/store_integration_test.go`, `testdata/volcengine/{config.json,credentials.yaml,README.md}`
 - [x] **C7** Chart `charts/volcengine-webhook/` copied from tencent (depends: C5)
-- [x] **C-gate** unit ≥ 80 %, govulncheck clean, `helm lint` + `helm template`, buildx amd64/arm64
+- [x] **C-gate** unit ≥ 80 %, govulncheck clean, `helm lint` + `helm template` (buildx amd64/arm64 NOT run locally; first image build happens in goreleaser on release)
 - [ ] **C-real** (maintainer) conformance + acmetest on Volcengine; staging cert; record error codes in spec
 
 ## D — legacy rewrites ([spec](../spec/SPEC-legacy-provider-fixes.md)); four providers in parallel
@@ -87,7 +87,7 @@ fake and failing tests; phase b implements. One commit per provider after verifi
 
 - [x] **F0** Re-verify every version in the spec table
 - [x] **F1** `pkg/webhook` + `go.work` · [x] **F2–F6** one per provider (parallel) · [x] **F7** CI action/linter versions
-- [x] **F-gate** + maintainer re-runs tencent and volcengine integration
+- [x] **F-gate** (maintainer's tencent / volcengine real-API runs still open)
 
 ## G — docs-alignment ([spec](../spec/SPEC-docs-alignment.md)) (depends: F-gate)
 
