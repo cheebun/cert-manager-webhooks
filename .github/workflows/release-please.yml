@@ -244,6 +244,7 @@ jobs:
     permissions:
       contents: write
       pages: write
+      packages: write  # OCI charts on ghcr.io
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -262,5 +263,9 @@ jobs:
         with:
           charts_dir: charts
           skip_existing: true
+          # Same packages also go to GHCR as OCI artifacts (chart-releaser runs `cr push`).
+          oci_registry_url: oci://ghcr.io/cheebun/cert-manager-webhooks/charts
+          oci_username: ${{ github.actor }}
+          oci_password: ${{ secrets.GITHUB_TOKEN }}
         env:
           CR_TOKEN: ${{ secrets.GITHUB_TOKEN }}

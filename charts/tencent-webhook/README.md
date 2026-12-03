@@ -79,6 +79,15 @@ helm install tencent-webhook cert-manager-webhooks/tencent-webhook \
   --set groupName=acme.example.com
 ```
 
+The same chart is also published as an OCI artifact on GHCR (Helm 3.8+), no `helm repo add`
+needed:
+
+```bash
+helm install tencent-webhook oci://ghcr.io/cheebun/cert-manager-webhooks/charts/tencent-webhook \
+  --namespace cert-manager \
+  --set groupName=acme.example.com
+```
+
 `groupName` names the API group the webhook registers (`v1alpha1.<groupName>`).
 cert-manager finds the webhook through it, so each Issuer's `webhook.groupName` must be
 exactly the same value. Install into the namespace cert-manager runs in (`cert-manager`

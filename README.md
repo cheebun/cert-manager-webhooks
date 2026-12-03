@@ -35,12 +35,18 @@ charts/<provider>-webhook/ # Helm chart
 
 ## Install
 
-Charts are published to a Helm repository on GitHub Pages. Set `groupName` to a domain you
+Charts are published to a Helm repository on GitHub Pages and as OCI artifacts at
+`oci://ghcr.io/cheebun/cert-manager-webhooks/charts/<provider>-webhook`. Set `groupName` to a domain you
 own; the issuer must use the same value.
 
 ```bash
 helm repo add cert-manager-webhooks https://cheebun.github.io/cert-manager-webhooks
 helm install namesilo-webhook cert-manager-webhooks/namesilo-webhook \
+  --namespace cert-manager \
+  --set groupName=acme.example.com
+
+# or, from the OCI registry
+helm install namesilo-webhook oci://ghcr.io/cheebun/cert-manager-webhooks/charts/namesilo-webhook \
   --namespace cert-manager \
   --set groupName=acme.example.com
 ```

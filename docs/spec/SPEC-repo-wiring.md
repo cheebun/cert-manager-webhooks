@@ -164,3 +164,12 @@ Workflows cannot be unit-tested locally, so verification is layered:
 ## Open Questions
 
 None.
+
+## Update (2026-12-04): OCI charts
+
+Every released chart is also pushed as an OCI artifact to
+`oci://ghcr.io/cheebun/cert-manager-webhooks/charts/<p>-webhook`, using chart-releaser-action
+v1.9.0's `oci_registry_url` (it runs `cr push` on the same packages it uploads to the GitHub
+release, with `skip_existing`). The `charts-release` job gains `packages: write`. Chart
+versions released before this change (alidns/namesilo/spaceship/tencent 1.1.0,
+volcengine 1.0.0) were backfilled once from their GitHub release assets.
