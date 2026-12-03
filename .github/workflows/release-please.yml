@@ -258,7 +258,7 @@ jobs:
         uses: azure/setup-helm@v5
 
       - name: Package and release charts
-        uses: helm/chart-releaser-action@v1.7.0
+        uses: helm/chart-releaser-action@v1.9.0
         with:
           charts_dir: charts
           skip_existing: true
