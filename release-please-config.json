@@ -11,22 +11,107 @@
     "webhooks/namesilo": {
       "release-type": "go",
       "component": "namesilo",
-      "changelog-path": "CHANGELOG.md"
+      "changelog-path": "CHANGELOG.md",
+      "extra-files": [
+        {
+          "type": "yaml",
+          "path": "/charts/namesilo-webhook/Chart.yaml",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "yaml",
+          "path": "/charts/namesilo-webhook/Chart.yaml",
+          "jsonpath": "$.appVersion"
+        },
+        {
+          "type": "generic",
+          "path": "/charts/namesilo-webhook/values.yaml"
+        }
+      ]
     },
     "webhooks/tencent": {
       "release-type": "go",
       "component": "tencent",
-      "changelog-path": "CHANGELOG.md"
+      "changelog-path": "CHANGELOG.md",
+      "extra-files": [
+        {
+          "type": "yaml",
+          "path": "/charts/tencent-webhook/Chart.yaml",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "yaml",
+          "path": "/charts/tencent-webhook/Chart.yaml",
+          "jsonpath": "$.appVersion"
+        },
+        {
+          "type": "generic",
+          "path": "/charts/tencent-webhook/values.yaml"
+        }
+      ]
     },
     "webhooks/spaceship": {
       "release-type": "go",
       "component": "spaceship",
-      "changelog-path": "CHANGELOG.md"
+      "changelog-path": "CHANGELOG.md",
+      "extra-files": [
+        {
+          "type": "yaml",
+          "path": "/charts/spaceship-webhook/Chart.yaml",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "yaml",
+          "path": "/charts/spaceship-webhook/Chart.yaml",
+          "jsonpath": "$.appVersion"
+        },
+        {
+          "type": "generic",
+          "path": "/charts/spaceship-webhook/values.yaml"
+        }
+      ]
     },
     "webhooks/alidns": {
       "release-type": "go",
       "component": "alidns",
-      "changelog-path": "CHANGELOG.md"
+      "changelog-path": "CHANGELOG.md",
+      "extra-files": [
+        {
+          "type": "yaml",
+          "path": "/charts/alidns-webhook/Chart.yaml",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "yaml",
+          "path": "/charts/alidns-webhook/Chart.yaml",
+          "jsonpath": "$.appVersion"
+        },
+        {
+          "type": "generic",
+          "path": "/charts/alidns-webhook/values.yaml"
+        }
+      ]
+    },
+    "webhooks/volcengine": {
+      "release-type": "go",
+      "component": "volcengine",
+      "changelog-path": "CHANGELOG.md",
+      "extra-files": [
+        {
+          "type": "yaml",
+          "path": "/charts/volcengine-webhook/Chart.yaml",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "yaml",
+          "path": "/charts/volcengine-webhook/Chart.yaml",
+          "jsonpath": "$.appVersion"
+        },
+        {
+          "type": "generic",
+          "path": "/charts/volcengine-webhook/values.yaml"
+        }
+      ]
     }
   }
 }

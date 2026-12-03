@@ -77,9 +77,9 @@ fake and failing tests; phase b implements. One commit per provider after verifi
 
 ## E — repo-wiring ([spec](../spec/SPEC-repo-wiring.md)) (depends: C-gate, all D-p.b)
 
-- [~] **E1** Confirm release-please `extra-files` path resolution from source (no files; finding recorded in spec)
+- [x] **E1** Confirm release-please `extra-files` path resolution from source (no files; finding recorded in spec)
 - [~] **E2** CI matrices, `GOWORK=off`, gating govulncheck, actionlint, helm template — `build.yml`, `lint.yml`
-- [~] **E3** Release config + volcengine job + chart annotations — `release-please-config.json`, `.release-please-manifest.json`, `release-please.yml`, `charts/*/values.yaml`
+- [x] **E3** Release config + volcengine job + chart annotations — `release-please-config.json`, `.release-please-manifest.json`, `release-please.yml`, `charts/*/values.yaml`
 - [~] **E4** README providers, layout, install example
 - [ ] **E-gate**
 

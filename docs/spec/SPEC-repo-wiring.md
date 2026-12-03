@@ -57,6 +57,20 @@ Users: the maintainer (CI signal, releases) and operators who install with
   root-relative path form must be confirmed against release-please's source during
   implementation. **If release-please cannot update files outside the package path, stop
   and ask**; do not move charts.
+- **Path rule, confirmed (E1, 2026-12-03).** `release-please-action@v5` (v5.0.0, `45996ed`)
+  locks `release-please` 17.6.0 ([package-lock.json](https://github.com/googleapis/release-please-action/blob/45996ed1f6d02564a971a2fa1b5860e934307cf7/package-lock.json)).
+  `addPath` in [`src/strategies/base.ts` @ v17.6.0, L758-L774](https://github.com/googleapis/release-please/blob/v17.6.0/src/strategies/base.ts#L758-L774)
+  resolves every `extra-files` path: `if (!this.path || this.path === ROOT_PROJECT_PATH || file.startsWith('/')) { file = file.replace(/^\/+/, ''); }`,
+  otherwise it prefixes the package path, then `if (/((^|\/)\.{1,2}|^~|^\/*)+\//.test(file)) throw new Error(...)`.
+  So paths are package-relative by default, a leading `/` means repo root, and `../` is
+  rejected. Config uses `/charts/<p>-webhook/...`.
+  `{"type":"yaml","jsonpath":...}` maps to `GenericYaml` ([base.ts L441-L446](https://github.com/googleapis/release-please/blob/v17.6.0/src/strategies/base.ts#L441-L446)),
+  which replaces only string values and re-dumps the file with js-yaml
+  ([generic-yaml.ts](https://github.com/googleapis/release-please/blob/v17.6.0/src/updaters/generic-yaml.ts)),
+  so Chart.yaml comments and quoting are lost on the first bump. The generic updater
+  replaces the first `X.Y.Z` on a line containing `x-release-please-version`
+  ([generic.ts L19-L24](https://github.com/googleapis/release-please/blob/v17.6.0/src/updaters/generic.ts#L19-L24)),
+  so the `v` in `tag: v1.0.0` stays.
 - `release-please.yml` gets a `goreleaser-volcengine` job copied from the existing ones,
   and `charts-release` adds it to `needs`. `helm/chart-releaser-action` stays at v1.7.0
   here; `toolchain-upgrade` bumps it.
