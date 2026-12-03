@@ -91,3 +91,8 @@ so whatever else is in the index stays out; then check `git show --stat HEAD`.
   needed; the four rewrites still need `feat(<p>)` commits to reach v1.1.0 (their
   existing commits are `fix(<p>)`), so add one `feat(<p>)` commit per provider or a
   `Release-As: 1.1.0` footer before merging.
+- Update (2026-12-03): the four rewrite commits were reworded from `fix(<p>)` to
+  `feat(<p>)` before any push (backup branch `backup/pre-feat-reword`, tree identical),
+  so release-please computes 1.0.0 → 1.1.0 for alidns, namesilo, spaceship, tencent with
+  no extra commits or `Release-As`. Delivery: fast-forward push of `feat/pkg-webhook` to
+  `main` (maintainer's choice, no PR), after the maintainer confirms.
