@@ -15,6 +15,7 @@ spec:
       labels:
         {{- include "alidns-webhook.selectorLabels" . | nindent 8 }}
     spec:
+      serviceAccountName: {{ include "alidns-webhook.fullname" . }}
       containers:
         - name: {{ .Chart.Name }}
           image: "{{ .Values.image.repository }}:{{- include "alidns-webhook.imageTag" . }}"
@@ -32,6 +33,8 @@ spec:
           env:
             - name: GROUP_NAME
               value: {{ .Values.groupName | quote }}
+            - name: LOG_LEVEL
+              value: {{ .Values.logLevel | quote }}
           ports:
             - name: https
               containerPort: 443

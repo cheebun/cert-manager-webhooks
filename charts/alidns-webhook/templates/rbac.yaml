@@ -70,9 +70,10 @@ subjects:
     namespace: {{ .Values.certManager.namespace }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRole
+kind: Role
 metadata:
-  name: {{ include "alidns-webhook.fullname" . }}:secrets
+  name: {{ include "alidns-webhook.fullname" . }}:secrets-reader
+  namespace: {{ .Release.Namespace | quote }}
   labels:
     {{- include "alidns-webhook.labels" . | nindent 4 }}
 rules:
@@ -84,15 +85,16 @@ rules:
       - "get"
 ---
 apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRoleBinding
+kind: RoleBinding
 metadata:
-  name: {{ include "alidns-webhook.fullname" . }}:secrets
+  name: {{ include "alidns-webhook.fullname" . }}:secrets-reader
+  namespace: {{ .Release.Namespace | quote }}
   labels:
     {{- include "alidns-webhook.labels" . | nindent 4 }}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
-  name: {{ include "alidns-webhook.fullname" . }}:secrets
+  kind: Role
+  name: {{ include "alidns-webhook.fullname" . }}:secrets-reader
 subjects:
   - apiGroup: ""
     kind: ServiceAccount
