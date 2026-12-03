@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/cheebun/cert-manager-webhooks/compare/namesilo/v1.0.0...namesilo/v1.1.0) (2026-12-03)
+
+
+### Features
+
+* **namesilo:** rewrite solver on pkg/webhook ([53051c4](https://github.com/cheebun/cert-manager-webhooks/commit/53051c40da602a5f556336146ec4317252a45d17))
+
 ## 1.0.0 (2026-08-12)
 
 
