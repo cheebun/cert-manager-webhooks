@@ -96,3 +96,6 @@ so whatever else is in the index stays out; then check `git show --stat HEAD`.
   so release-please computes 1.0.0 → 1.1.0 for alidns, namesilo, spaceship, tencent with
   no extra commits or `Release-As`. Delivery: fast-forward push of `feat/pkg-webhook` to
   `main` (maintainer's choice, no PR), after the maintainer confirms.
+- Update (2026-12-03, after push cb99f7e): release-please treats manifest `0.0.0` as
+  unreleased and proposes volcengine **v1.0.0**; the maintainer accepted v1.0.0. The
+  other four are v1.1.0 as planned.
