@@ -91,7 +91,7 @@ fake and failing tests; phase b implements. One commit per provider after verifi
 
 ## G — docs-alignment ([spec](../spec/SPEC-docs-alignment.md)) (depends: F-gate)
 
-- [~] **G1** `AGENTS.md`, `CLAUDE.md` (D1–D14, C1–C2)
+- [x] **G1** `AGENTS.md`, `CLAUDE.md` (D1–D14, C1–C2)
 - [~] **G2** DNS01 flow docs en + zh-CN (F1)
 - [x] **G3** SPDX headers + CI check (H1–H2)
 - [x] **G4** `docs/remote-repo-setup.md` status-check names (F2) — no change needed: `main` has no branch protection or rulesets (checked 2026-12-03); merge methods already documented by repo-automation
