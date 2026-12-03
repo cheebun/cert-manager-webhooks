@@ -29,9 +29,9 @@ Status legend: `[ ]` open, `[~]` running, `[x]` verified. Plan: [plan.md](plan.m
 
 ## B — conformance-suite ([spec](../spec/SPEC-conformance-suite.md))
 
-- [~] **B1** MemStore (depends: A-gate)
+- [x] **B1** MemStore (depends: A-gate)
   - Files: `pkg/webhook/webhooktest/{memstore.go,memstore_test.go}`
-- [ ] **B2** Suite, 16 cases, broken stores (depends: B1)
+- [~] **B2** Suite, 16 cases, broken stores (depends: B1)
   - Files: `pkg/webhook/webhooktest/{doc.go,suite.go,cases.go,suite_test.go,broken_test.go}`
 - [ ] **B-gate** `webhooktest` ≥ 85 %, `pkg/webhook` ≥ 90 %, every broken store fails its cases, suite < 2 s
 

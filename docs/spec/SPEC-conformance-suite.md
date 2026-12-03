@@ -147,6 +147,11 @@ Case names are stable identifiers; provider specs and CI output refer to them.
   from an atomic counter, honours a cancelled context with `ctx.Err()` on every method, and
   guards state with one `sync.Mutex`. `Delete` of an unknown ID returns nil. `FailNext`
   failures are consumed before the call touches state.
+- Resolved in B1: `Calls()` records every call when it starts, including failed and
+  cancelled ones; a cancelled context wins over `FailNext` and does not consume it;
+  `FailNext` with `n <= 0` or a nil error clears that op; `Delete` looks up the ID within
+  the record's zone only; duplicate checks are per `(zone, name)`; a zero-value `MemStore`
+  is usable.
 
 ## Commands
 
