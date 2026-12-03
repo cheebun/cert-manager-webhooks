@@ -70,3 +70,7 @@ the maintainer asking.
 Rule (2026-12-01, after the A2 commit picked up A5's half-written `go.mod`): commit only
 files whose owning task has finished and been verified, and read `git diff --cached`
 before every commit.
+
+Rule (2026-12-03, after a spaceship commit swept in deletions another agent had staged
+with `git rm`): commit with an explicit pathspec, `git commit -m ... -- <owned paths>`,
+so whatever else is in the index stays out; then check `git show --stat HEAD`.
