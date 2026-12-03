@@ -1,4 +1,4 @@
-groupName: acme.mycompany.com
+groupName: acme.example.com
 
 # log level: debug, info, warn, error
 logLevel: info
