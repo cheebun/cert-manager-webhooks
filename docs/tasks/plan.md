@@ -86,3 +86,8 @@ so whatever else is in the index stays out; then check `git show --stat HEAD`.
   `release-as` in the config.
 - Pushing, opening the PR, merging, and merging the release PR each need the maintainer's
   go-ahead. Timing (before or after the tencent / volcengine real-API runs) is still open.
+- Update (2026-12-03): rebase merging is now enabled. Multi-package PRs are rebase-merged,
+  so release-please reads each conventional commit and no `BEGIN_COMMIT_OVERRIDE` is
+  needed; the four rewrites still need `feat(<p>)` commits to reach v1.1.0 (their
+  existing commits are `fix(<p>)`), so add one `feat(<p>)` commit per provider or a
+  `Release-As: 1.1.0` footer before merging.

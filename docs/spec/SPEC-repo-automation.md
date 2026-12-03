@@ -46,14 +46,20 @@ had piled up since August, and every action major was bumped by hand.
    permissions.
 3. **PR title check** — new workflow `.github/workflows/pr-title.yml` using
    `amannn/action-semantic-pull-request` v6.1.4 (released 2026-11-24), on
-   `pull_request_target` types `opened, edited, synchronize, reopened`, `permissions:
-   pull-requests: read` only, no checkout of PR code. Allowed scopes: `webhook`, `alidns`,
+   `pull_request` types `opened, edited, synchronize, reopened`, `permissions:
+   pull-requests: read` only, no checkout of PR code. Not `pull_request_target`: GitHub
+   blocks it by default in public repositories since 2026-12-02
+   (github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2),
+   and the action's README recommends `pull_request` when no write features are used. A PR
+   could edit this workflow to skip the check; accepted because the check is advisory and
+   every PR is reviewed. Allowed scopes: `webhook`, `alidns`,
    `namesilo`, `spaceship`, `tencent`, `volcengine`, `repo`, `deps`.
 4. **Actions pinned by commit SHA** — every `uses:` in every workflow becomes
    `owner/repo@<40-hex sha> # vX.Y.Z`, resolved from the tag at implementation time with
    `gh api`. Dependabot keeps SHA and comment current. Top-level `permissions:` in every
    workflow is the minimum the jobs need (`contents: read` unless a job writes).
-5. **Merge methods** — repository setting `allow_rebase_merge: true` (squash stays
+5. **Merge methods** — done 2026-12-03 by the main session at the maintainer's request
+   (`allow_rebase_merge: true`, squash on, merge commits off). Repository setting `allow_rebase_merge: true` (squash stays
    enabled, merge commits stay off). Multi-package PRs are rebase-merged so each
    conventional commit reaches `main` and release-please sees it; single-purpose PRs may
    still squash, guarded by the PR title check. Changed by the main session with
@@ -79,8 +85,8 @@ had piled up since August, and every action major was bumped by hand.
 
 - **Ask first:** the repository setting change (item 5); enabling auto-merge for
   Dependabot PRs (not part of this delta).
-- **Never:** `pull_request_target` workflows that check out or run PR code; secrets in
-  the PR-title or vulncheck workflows.
+- **Never:** `pull_request_target` workflows; secrets in the PR-title or vulncheck
+  workflows.
 
 ## Out of Scope (Deferred)
 
