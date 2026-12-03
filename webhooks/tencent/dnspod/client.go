@@ -63,10 +63,16 @@ func (t statusTransport) RoundTrip(r *http.Request) (*http.Response, error) {
 	resp, err := t.base.RoundTrip(r)
 	if err == nil && webhook.IsRetryableStatus(resp.StatusCode) {
 		_ = resp.Body.Close()
-		return nil, fmt.Errorf("http status %d", resp.StatusCode)
+		return nil, statusError(resp.StatusCode)
 	}
 	return resp, err //nolint:wrapcheck // transport errors pass through unchanged
 }
+
+// statusError is what statusTransport returns. SDK v1.3.226+ keeps it as the cause of
+// ClientError.NetworkError (reachable with errors.As) instead of copying its text.
+type statusError int
+
+func (e statusError) Error() string { return fmt.Sprintf("http status %d", int(e)) }
 
 // APIError is a DNSPod or SDK error. Message is dropped for SDK client errors, whose
 // text can carry the raw response body and with it TXT values.
@@ -101,7 +107,9 @@ func classify(err error) error {
 	if strings.HasPrefix(e.Code, "ClientError.") && e.Code != sdkNetworkError {
 		e.Message = ""
 	}
-	if m := statusRe.FindStringSubmatch(sdk.Message); (e.Code == sdkHTTPStatus || e.Code == sdkNetworkError) && m != nil {
+	if se, ok := errors.AsType[statusError](err); ok {
+		e.Status = int(se)
+	} else if m := statusRe.FindStringSubmatch(sdk.Message); (e.Code == sdkHTTPStatus || e.Code == sdkNetworkError) && m != nil {
 		e.Status, _ = strconv.Atoi(m[1])
 	}
 	if slices.Contains(retryCodes, e.Code) || webhook.IsRetryableStatus(e.Status) {
