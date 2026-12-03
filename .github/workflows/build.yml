@@ -24,26 +24,38 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
+    env:
+      GOWORK: "off"
     strategy:
       fail-fast: false
       matrix:
-        provider: [alidns, namesilo, spaceship, tencent]
+        provider: [pkg/webhook, webhooks/alidns, webhooks/namesilo, webhooks/spaceship, webhooks/tencent, webhooks/volcengine]
+    defaults:
+      run:
+        working-directory: ${{ matrix.provider }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
-          go-version-file: webhooks/${{ matrix.provider }}/go.mod
-          cache-dependency-path: webhooks/${{ matrix.provider }}/go.sum
+          go-version-file: ${{ matrix.provider }}/go.mod
+          cache-dependency-path: ${{ matrix.provider }}/go.sum
       - run: go build ./...
-        working-directory: webhooks/${{ matrix.provider }}
       - run: go vet ./...
-        working-directory: webhooks/${{ matrix.provider }}
+      - name: Vet integration tests
+        run: go vet -tags integration ./...
+      - name: Check go.mod is tidy
+        run: go mod tidy -diff
       - name: Test with coverage
-        run: go test -coverprofile=coverage.out -covermode=atomic ./...
-        working-directory: webhooks/${{ matrix.provider }}
+        run: go test -race -coverprofile=coverage.out -covermode=atomic ./...
+      - name: Derive Codecov flag
+        id: flag
+        # Codecov flags cannot contain "/"; the last path element keeps the old flag names.
+        run: echo "name=${MODULE##*/}" >> "$GITHUB_OUTPUT"
+        env:
+          MODULE: ${{ matrix.provider }}
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v7
         with:
-          files: webhooks/${{ matrix.provider }}/coverage.out
-          flags: ${{ matrix.provider }}
+          files: ${{ matrix.provider }}/coverage.out
+          flags: ${{ steps.flag.outputs.name }}
           fail_ci_if_error: false

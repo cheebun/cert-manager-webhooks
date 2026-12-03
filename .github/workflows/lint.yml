@@ -9,31 +9,34 @@ on:
 jobs:
   lint-go:
     runs-on: ubuntu-latest
+    env:
+      GOWORK: "off"
     strategy:
       fail-fast: false
       matrix:
-        provider: [alidns, namesilo, spaceship, tencent]
+        provider: [pkg/webhook, webhooks/alidns, webhooks/namesilo, webhooks/spaceship, webhooks/tencent, webhooks/volcengine]
     steps:
       - uses: actions/checkout@v7
 
       - name: Set up Go
         uses: actions/setup-go@v7
         with:
-          go-version-file: webhooks/${{ matrix.provider }}/go.mod
-          cache-dependency-path: webhooks/${{ matrix.provider }}/go.sum
+          go-version-file: ${{ matrix.provider }}/go.mod
+          cache-dependency-path: ${{ matrix.provider }}/go.sum
 
       - name: golangci-lint
         uses: golangci/golangci-lint-action@v7
         with:
           version: v2.12.2
-          working-directory: webhooks/${{ matrix.provider }}
+          working-directory: ${{ matrix.provider }}
+          args: --build-tags integration
 
   lint-helm:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        chart: [alidns-webhook, namesilo-webhook, spaceship-webhook, tencent-webhook]
+        chart: [alidns-webhook, namesilo-webhook, spaceship-webhook, tencent-webhook, volcengine-webhook]
     steps:
       - uses: actions/checkout@v7
 
@@ -43,25 +46,43 @@ jobs:
       - name: Lint chart
         run: helm lint charts/${{ matrix.chart }}
 
+      - name: Render chart
+        run: helm template t charts/${{ matrix.chart }} > /dev/null
+
   govulncheck:
     runs-on: ubuntu-latest
+    env:
+      GOWORK: "off"
     strategy:
       fail-fast: false
       matrix:
-        provider: [alidns, namesilo, spaceship, tencent]
+        provider: [pkg/webhook, webhooks/alidns, webhooks/namesilo, webhooks/spaceship, webhooks/tencent, webhooks/volcengine]
     steps:
       - uses: actions/checkout@v7
 
       - name: Set up Go
         uses: actions/setup-go@v7
         with:
-          go-version-file: webhooks/${{ matrix.provider }}/go.mod
-          cache-dependency-path: webhooks/${{ matrix.provider }}/go.sum
+          go-version-file: ${{ matrix.provider }}/go.mod
+          cache-dependency-path: ${{ matrix.provider }}/go.sum
 
       - name: Install govulncheck
-        run: go install golang.org/x/vuln/cmd/govulncheck@latest
+        run: go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
 
       - name: Run govulncheck
-        continue-on-error: true
         run: govulncheck ./...
-        working-directory: webhooks/${{ matrix.provider }}
+        working-directory: ${{ matrix.provider }}
+
+  actionlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          cache: false
+
+      - name: Run actionlint
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
