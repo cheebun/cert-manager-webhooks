@@ -180,7 +180,8 @@ Container images move from `ghcr.io/cheebun/cert-manager-webhooks/<p>` to
 `ghcr.io/cheebun/cert-manager-webhooks/webhooks/<p>-webhook`, next to the charts at
 `.../charts/<p>-webhook`, so GitHub lists them as `webhooks/<p>-webhook` and
 `charts/<p>-webhook`. Images also carry OCI labels (source, description, licenses, version,
-revision). The old image packages stay: released charts 1.0.0/1.1.0 reference them. The
+revision). The old image packages (`.../<p>`) were deleted on 2026-12-04, so charts
+released before v1.1.1 / volcengine v1.0.1 can no longer pull their image. The
 new packages, first pushed by the release workflow (v1.1.1 / v1.0.1, 2026-12-04), came out
 public and linked; only the chart packages backfilled with a personal token had to be made
 public in the web UI. Follow-up:
