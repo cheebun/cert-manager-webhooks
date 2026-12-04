@@ -12,12 +12,12 @@ are idempotent.
 
 Source: <https://github.com/cheebun/cert-manager-webhooks> (`webhooks/volcengine/`).
 
-> **Status: not yet validated against the live Volcengine API.** v1.0.0 passes the shared
-> conformance suite against a fake of the API, but has not issued a certificate on a real
-> account yet. Open points: the default `host` (`open.volcengineapi.com`) and signing
-> `region` (`cn-beijing`) versus the DNS docs' `dns.volcengineapi.com` / `cn-north-1`
-> (both are configurable), and the exact error codes for duplicate and missing records.
-> Try it on Let's Encrypt staging first, and please open an issue with what you see.
+> **Status: validated against the live Volcengine API (2026-12-04).** v1.0.0 passed the
+> shared conformance suite on a real zone and issued Let's Encrypt staging and production
+> certificates for a name plus its wildcard, with the default `host`
+> (`open.volcengineapi.com`) and `region` (`cn-beijing`). The API returned the pinned codes
+> for duplicate (`ErrDBDuplicated`) and missing (`ErrDBNotFound`) records. Throttling
+> (`FlowLimitExceeded`) was not hit, so its handling is tested against a fake only.
 
 ## Prerequisites
 

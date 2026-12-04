@@ -51,7 +51,7 @@ Status legend: `[ ]` open, `[~]` running, `[x]` verified. Plan: [plan.md](plan.m
   - Files: `main_test.go`, `volcengine/store_integration_test.go`, `testdata/volcengine/{config.json,credentials.yaml,README.md}`
 - [x] **C7** Chart `charts/volcengine-webhook/` copied from tencent (depends: C5)
 - [x] **C-gate** unit ≥ 80 %, govulncheck clean, `helm lint` + `helm template` (buildx amd64/arm64 NOT run locally; first image build happens in goreleaser on release)
-- [ ] **C-real** (maintainer) conformance + acmetest on Volcengine; staging cert; record error codes in spec
+- [x] **C-real** (2026-12-04) conformance on the real API + staging and production certs; error codes recorded in spec (acmetest not run)
 
 ## D — legacy rewrites ([spec](../spec/SPEC-legacy-provider-fixes.md)); four providers in parallel
 

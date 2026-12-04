@@ -276,7 +276,7 @@ returns everything else unchanged.
 - CI with real credentials: `repo-wiring` decides; integration stays manual.
 - CI matrix, release-please package, README table: `repo-wiring`.
 
-## Pinned from documentation (C3, 2026-12-03; confirm in C-real)
+## Pinned from documentation (C3, 2026-12-03; duplicate and not-found confirmed in C-real 2026-12-04)
 
 | Meaning | Code / CodeN | HTTP | Source |
 |---|---|---|---|
@@ -290,15 +290,27 @@ against an httptest TLS server, so no scheme override exists. `Create` strips th
 from provider error messages. Explicitly empty optional config fields and `ttl: 0` are
 rejected; absent ones get defaults.
 
-## To confirm in C-real
+## C-real results (2026-12-04)
 
-- Endpoint and signing region. The code defaults to `open.volcengineapi.com` and
-  `cn-beijing` (SDK and lego defaults). Volcengine's DNS docs name `dns.volcengineapi.com`
-  with region `cn-north-1` (found while writing the chart README, 2026-12-03). If the
-  defaults fail against the real API, switch the defaults; both are already configurable
-  through `host` and `region`.
-- IAM action names for a least-privilege custom policy (docs confirm only the system
-  policies `DNSFullAccess` / `DNSReadOnlyAccess`).
+Run by the maintainer's session against a real Volcengine-hosted zone with a sub-account
+AccessKey (revoked afterwards):
+
+- **Conformance** (`TestIntegration_Conformance`, `Consistency: 30s`): 15 cases passed,
+  `list-paginates` skipped (no `PageProbe`). No credential or TXT value in the debug log.
+- **Endpoint and signing region:** the defaults `open.volcengineapi.com` + `cn-beijing`
+  work. The DNS docs' `dns.volcengineapi.com` / `cn-north-1` was not needed; both stay
+  configurable through `host` and `region`.
+- **Error codes:** the API returned `ErrDBDuplicated` for a duplicate `CreateRecord` and
+  `ErrDBNotFound` for `DeleteRecord` of a gone record, as pinned. `FlowLimitExceeded`
+  was not hit; its retry handling is covered only by fake-server tests.
+- **End to end** (webhook 1.0.0 in a cluster): Let's Encrypt staging and production
+  certificates for a name and its wildcard (one shared `_acme-challenge` name) issued in
+  233 s and 243 s; TXT records were removed from both authoritative servers afterwards.
+  The two Volcengine NS briefly disagreed for tens of seconds after each write; cert-manager's
+  self-check waited it out.
+- **Still open:** IAM action names for a least-privilege custom policy (docs confirm only
+  the system policies `DNSFullAccess` / `DNSReadOnlyAccess`). acmetest (`main_test.go`)
+  was not run.
 
 ## Open Questions
 

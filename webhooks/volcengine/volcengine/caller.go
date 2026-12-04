@@ -27,8 +27,8 @@ const (
 // Error codes, from the DNS public error codes
 // (https://www.volcengine.com/docs/6758/155089), the CreateRecord and DeleteRecord pages
 // (https://www.volcengine.com/docs/6758/155104, /155105) and the OpenAPI gateway public
-// error codes (https://www.volcengine.com/docs/6369/68677). Read 2026-12-03; confirmed
-// against the real API in C-real.
+// error codes (https://www.volcengine.com/docs/6369/68677). Read 2026-12-03. Duplicate and
+// not-found confirmed against the real API on 2026-12-04; throttling not observed.
 const (
 	codeDBDuplicated = "ErrDBDuplicated" // 400103, HTTP 409: CreateRecord duplicate
 	codeDBNotFound   = "ErrDBNotFound"   // 400104, HTTP 400: DeleteRecord unknown RecordID
