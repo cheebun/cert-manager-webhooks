@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1](https://github.com/cheebun/cert-manager-webhooks/compare/volcengine/v1.0.0...volcengine/v1.0.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **volcengine:** publish the image as webhooks/volcengine-webhook ([ccae331](https://github.com/cheebun/cert-manager-webhooks/commit/ccae331f7da3a9021e9a72879aa8f7feb82c65d6))
+
 ## 1.0.0 (2026-12-03)
 
 

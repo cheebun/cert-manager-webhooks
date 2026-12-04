@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/cheebun/cert-manager-webhooks/compare/alidns/v1.1.0...alidns/v1.1.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **alidns:** publish the image as webhooks/alidns-webhook ([4f2965e](https://github.com/cheebun/cert-manager-webhooks/commit/4f2965ea1634784f5634446de366233b3c8d45e4))
+
 ## [1.1.0](https://github.com/cheebun/cert-manager-webhooks/compare/alidns/v1.0.0...alidns/v1.1.0) (2026-12-03)
 
 

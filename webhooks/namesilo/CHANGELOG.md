@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/cheebun/cert-manager-webhooks/compare/namesilo/v1.1.0...namesilo/v1.1.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **namesilo:** publish the image as webhooks/namesilo-webhook ([51c9480](https://github.com/cheebun/cert-manager-webhooks/commit/51c948072c1d3256bff6df84b81f6ebca32daf65))
+
 ## [1.1.0](https://github.com/cheebun/cert-manager-webhooks/compare/namesilo/v1.0.0...namesilo/v1.1.0) (2026-12-03)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/cheebun/cert-manager-webhooks/compare/tencent/v1.1.0...tencent/v1.1.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **tencent:** publish the image as webhooks/tencent-webhook ([656d245](https://github.com/cheebun/cert-manager-webhooks/commit/656d245edaaf7ae47df9ca5bc59d83ebb3912acf))
+
 ## [1.1.0](https://github.com/cheebun/cert-manager-webhooks/compare/tencent/v1.0.0...tencent/v1.1.0) (2026-12-03)
 
 
