@@ -198,7 +198,7 @@ code, not configurable:
 | `certManager.namespace` | `cert-manager` | Namespace of cert-manager's ServiceAccount, granted permission to call the webhook. |
 | `certManager.serviceAccountName` | `cert-manager` | cert-manager's ServiceAccount name. |
 | `replicaCount` | `1` | Webhook replicas. |
-| `image.repository` | `ghcr.io/cheebun/cert-manager-webhooks/volcengine` | Image repository. |
+| `image.repository` | `ghcr.io/cheebun/cert-manager-webhooks/webhooks/volcengine-webhook` | Image repository. |
 | `image.tag` | the chart's release tag | Image tag. Empty falls back to the chart's `appVersion`, which has no `v` prefix and does not match the published tags, so keep it set. |
 | `image.pullPolicy` | `IfNotPresent` | Image pull policy. |
 | `nameOverride` | `""` | Overrides the chart name in resource names and labels. |
