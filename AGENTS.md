@@ -117,6 +117,10 @@ Rules for providers:
 - goreleaser (`webhooks/<p>/.goreleaser.yml`) builds a static binary (`CGO_ENABLED=0`).
   The `Dockerfile` only copies that binary into `gcr.io/distroless/static:nonroot`; it
   has no builder stage.
+- Images are published as `ghcr.io/cheebun/cert-manager-webhooks/webhooks/<p>-webhook`
+  (multi-arch, tags `vX.Y.Z` and `latest`) with OCI labels; charts as
+  `ghcr.io/cheebun/cert-manager-webhooks/charts/<p>-webhook`. A new GHCR package is private
+  on first push: make it public once in its package settings.
 
 ## Testing
 

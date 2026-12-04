@@ -173,3 +173,14 @@ v1.9.0's `oci_registry_url` (it runs `cr push` on the same packages it uploads t
 release, with `skip_existing`). The `charts-release` job gains `packages: write`. Chart
 versions released before this change (alidns/namesilo/spaceship/tencent 1.1.0,
 volcengine 1.0.0) were backfilled once from their GitHub release assets.
+
+## Update (2026-12-04): image paths
+
+Container images move from `ghcr.io/cheebun/cert-manager-webhooks/<p>` to
+`ghcr.io/cheebun/cert-manager-webhooks/webhooks/<p>-webhook`, next to the charts at
+`.../charts/<p>-webhook`, so GitHub lists them as `webhooks/<p>-webhook` and
+`charts/<p>-webhook`. Images also carry OCI labels (source, description, licenses, version,
+revision). The old image packages stay: released charts 1.0.0/1.1.0 reference them. New
+packages are private on first push and must be made public once in the web UI. Follow-up:
+`dockers`/`docker_manifests` and `archives.format` are deprecated in goreleaser v2.20
+(pre-existing; migrate to `dockers_v2`).
