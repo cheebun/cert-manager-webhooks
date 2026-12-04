@@ -180,7 +180,9 @@ Container images move from `ghcr.io/cheebun/cert-manager-webhooks/<p>` to
 `ghcr.io/cheebun/cert-manager-webhooks/webhooks/<p>-webhook`, next to the charts at
 `.../charts/<p>-webhook`, so GitHub lists them as `webhooks/<p>-webhook` and
 `charts/<p>-webhook`. Images also carry OCI labels (source, description, licenses, version,
-revision). The old image packages stay: released charts 1.0.0/1.1.0 reference them. New
-packages are private on first push and must be made public once in the web UI. Follow-up:
+revision). The old image packages stay: released charts 1.0.0/1.1.0 reference them. The
+new packages, first pushed by the release workflow (v1.1.1 / v1.0.1, 2026-12-04), came out
+public and linked; only the chart packages backfilled with a personal token had to be made
+public in the web UI. Follow-up:
 `dockers`/`docker_manifests` and `archives.format` are deprecated in goreleaser v2.20
 (pre-existing; migrate to `dockers_v2`).

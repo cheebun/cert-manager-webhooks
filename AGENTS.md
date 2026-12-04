@@ -119,8 +119,9 @@ Rules for providers:
   has no builder stage.
 - Images are published as `ghcr.io/cheebun/cert-manager-webhooks/webhooks/<p>-webhook`
   (multi-arch, tags `vX.Y.Z` and `latest`) with OCI labels; charts as
-  `ghcr.io/cheebun/cert-manager-webhooks/charts/<p>-webhook`. A new GHCR package is private
-  on first push: make it public once in its package settings.
+  `ghcr.io/cheebun/cert-manager-webhooks/charts/<p>-webhook`. Packages first pushed by this
+  repository's release workflow come out public and linked to the repository; a package
+  first pushed with a personal token is private and must be made public in its settings.
 
 ## Testing
 
