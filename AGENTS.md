@@ -196,6 +196,11 @@ Examples:
   is released.
 - Multi-package changes are rebase-merged so release-please sees every conventional
   commit. Single-purpose PRs may be squash-merged; the PR title becomes the commit.
+- The release PR (`chore: release main`) is opened with `GITHUB_TOKEN`, so its Build, Lint
+  and PR Title runs never start any job and show as failed once the PR is merged. That is
+  expected, not a broken release: the PR only changes versions, CHANGELOGs and chart
+  versions, and CI runs on `main` after the merge. Squash-merge it after checking the
+  versions.
 
 ## Adding a New Provider
 
