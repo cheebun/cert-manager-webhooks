@@ -167,8 +167,8 @@ github.com/stretchr/testify v1.3.0/go.mod h1:M5WIy9Dh21IEIfnGCwXGc5bZfKNJtfHm1UV
 github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=
 github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
 github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/common v1.3.225/go.mod h1:r5r4xbfxSaeR04b166HGsBa/R4U3SueirEUpXGuw+Q0=
-github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/common v1.3.226 h1:lrijk4PM8CnvGEsDxWx8a2PJs8oBBmi4rA4O6GREfVU=
-github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/common v1.3.226/go.mod h1:r5r4xbfxSaeR04b166HGsBa/R4U3SueirEUpXGuw+Q0=
+github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/common v1.3.227 h1:YBXhyYpPAUOo03+PoGW9ZHlYUwUWyw+hQl70o+U/sGw=
+github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/common v1.3.227/go.mod h1:r5r4xbfxSaeR04b166HGsBa/R4U3SueirEUpXGuw+Q0=
 github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/dnspod v1.3.225 h1:vLyRz2cR6hReyjG5iDs7ZgRx2AW9cJsarsZjxV5Sg3Q=
 github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/dnspod v1.3.225/go.mod h1:Hj6BFbc5PqiinZ5DzczADSP8nomOtb/rtquCuccd3Z0=
 github.com/tmc/grpc-websocket-proxy v0.0.0-20220101234140-673ab2c3ae75 h1:6fotK7otjonDflCTK0BCfls4SPy3NcCVb5dqqmbRknE=
