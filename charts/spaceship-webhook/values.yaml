@@ -10,7 +10,7 @@ certManager:
 replicaCount: 1
 
 image:
-  repository: ghcr.io/cheebun/cert-manager-webhooks/spaceship
+  repository: ghcr.io/cheebun/cert-manager-webhooks/webhooks/spaceship-webhook
   tag: v1.1.0 # x-release-please-version
   pullPolicy: IfNotPresent
 
