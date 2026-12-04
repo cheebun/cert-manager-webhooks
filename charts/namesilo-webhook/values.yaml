@@ -18,7 +18,7 @@ certManager:
 replicaCount: 1
 
 image:
-  repository: ghcr.io/cheebun/cert-manager-webhooks/namesilo
+  repository: ghcr.io/cheebun/cert-manager-webhooks/webhooks/namesilo-webhook
   tag: v1.1.0 # x-release-please-version
   pullPolicy: IfNotPresent
 

@@ -26,9 +26,14 @@ dockers:
     goarch: amd64
     dockerfile: Dockerfile
     image_templates:
-      - ghcr.io/{{ .Env.GITHUB_REPOSITORY }}/namesilo:{{ .Tag }}-amd64
+      - ghcr.io/{{ .Env.GITHUB_REPOSITORY }}/webhooks/namesilo-webhook:{{ .Tag }}-amd64
     build_flag_templates:
       - --platform=linux/amd64
+      - --label=org.opencontainers.image.source=https://github.com/{{ .Env.GITHUB_REPOSITORY }}
+      - --label=org.opencontainers.image.description=cert-manager DNS01 webhook solver for NameSilo
+      - --label=org.opencontainers.image.licenses=MIT
+      - --label=org.opencontainers.image.version={{ .Version }}
+      - --label=org.opencontainers.image.revision={{ .FullCommit }}
 
   - id: namesilo-webhook-arm64
     ids:
@@ -38,20 +43,25 @@ dockers:
     goarch: arm64
     dockerfile: Dockerfile
     image_templates:
-      - ghcr.io/{{ .Env.GITHUB_REPOSITORY }}/namesilo:{{ .Tag }}-arm64
+      - ghcr.io/{{ .Env.GITHUB_REPOSITORY }}/webhooks/namesilo-webhook:{{ .Tag }}-arm64
     build_flag_templates:
       - --platform=linux/arm64
+      - --label=org.opencontainers.image.source=https://github.com/{{ .Env.GITHUB_REPOSITORY }}
+      - --label=org.opencontainers.image.description=cert-manager DNS01 webhook solver for NameSilo
+      - --label=org.opencontainers.image.licenses=MIT
+      - --label=org.opencontainers.image.version={{ .Version }}
+      - --label=org.opencontainers.image.revision={{ .FullCommit }}
 
 docker_manifests:
-  - name_template: ghcr.io/{{ .Env.GITHUB_REPOSITORY }}/namesilo:{{ .Tag }}
+  - name_template: ghcr.io/{{ .Env.GITHUB_REPOSITORY }}/webhooks/namesilo-webhook:{{ .Tag }}
     image_templates:
-      - ghcr.io/{{ .Env.GITHUB_REPOSITORY }}/namesilo:{{ .Tag }}-amd64
-      - ghcr.io/{{ .Env.GITHUB_REPOSITORY }}/namesilo:{{ .Tag }}-arm64
+      - ghcr.io/{{ .Env.GITHUB_REPOSITORY }}/webhooks/namesilo-webhook:{{ .Tag }}-amd64
+      - ghcr.io/{{ .Env.GITHUB_REPOSITORY }}/webhooks/namesilo-webhook:{{ .Tag }}-arm64
 
-  - name_template: ghcr.io/{{ .Env.GITHUB_REPOSITORY }}/namesilo:latest
+  - name_template: ghcr.io/{{ .Env.GITHUB_REPOSITORY }}/webhooks/namesilo-webhook:latest
     image_templates:
-      - ghcr.io/{{ .Env.GITHUB_REPOSITORY }}/namesilo:{{ .Tag }}-amd64
-      - ghcr.io/{{ .Env.GITHUB_REPOSITORY }}/namesilo:{{ .Tag }}-arm64
+      - ghcr.io/{{ .Env.GITHUB_REPOSITORY }}/webhooks/namesilo-webhook:{{ .Tag }}-amd64
+      - ghcr.io/{{ .Env.GITHUB_REPOSITORY }}/webhooks/namesilo-webhook:{{ .Tag }}-arm64
 
 archives:
   - id: namesilo-webhook

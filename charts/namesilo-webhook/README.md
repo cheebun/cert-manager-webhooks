@@ -179,7 +179,7 @@ Unknown fields are ignored. These are fixed in code, not configurable:
 | `certManager.namespace` | `cert-manager` | Namespace of cert-manager's ServiceAccount, granted permission to call the webhook. |
 | `certManager.serviceAccountName` | `cert-manager` | cert-manager's ServiceAccount name. |
 | `replicaCount` | `1` | Webhook replicas. |
-| `image.repository` | `ghcr.io/cheebun/cert-manager-webhooks/namesilo` | Image repository. |
+| `image.repository` | `ghcr.io/cheebun/cert-manager-webhooks/webhooks/namesilo-webhook` | Image repository. |
 | `image.tag` | the chart's release tag | Image tag. Must not be empty. |
 | `image.pullPolicy` | `IfNotPresent` | Image pull policy. |
 | `nameOverride` | `""` | Overrides the chart name in resource names and labels. |
