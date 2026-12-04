@@ -14,10 +14,10 @@ Source: <https://github.com/cheebun/cert-manager-webhooks> (`webhooks/volcengine
 
 > **Status: validated against the live Volcengine API (2026-12-04).** v1.0.0 passed the
 > shared conformance suite on a real zone and issued Let's Encrypt staging and production
-> certificates for a name plus its wildcard, with the default `host`
-> (`open.volcengineapi.com`) and `region` (`cn-beijing`). The API returned the pinned codes
-> for duplicate (`ErrDBDuplicated`) and missing (`ErrDBNotFound`) records. Throttling
-> (`FlowLimitExceeded`) was not hit, so its handling is tested against a fake only.
+> certificates for a name plus its wildcard, with the default `host` and `region`. The API
+> returned the pinned codes for duplicate (`ErrDBDuplicated`) and missing (`ErrDBNotFound`)
+> records. Throttling (`FlowLimitExceeded`) was not hit, so its handling is tested against
+> a fake only.
 
 ## Prerequisites
 
@@ -157,7 +157,6 @@ spec:
               secretAccessKeyRef:
                 name: volcengine-dns
                 key: secret-access-key
-              region: cn-beijing
               host: open.volcengineapi.com
               ttl: 600
         selector:

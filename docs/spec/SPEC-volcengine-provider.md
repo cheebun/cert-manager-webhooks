@@ -297,9 +297,9 @@ AccessKey (revoked afterwards):
 
 - **Conformance** (`TestIntegration_Conformance`, `Consistency: 30s`): 15 cases passed,
   `list-paginates` skipped (no `PageProbe`). No credential or TXT value in the debug log.
-- **Endpoint and signing region:** the defaults `open.volcengineapi.com` + `cn-beijing`
-  work. The DNS docs' `dns.volcengineapi.com` / `cn-north-1` was not needed; both stay
-  configurable through `host` and `region`.
+- **Endpoint and signing region:** the default `host` and `region` work. The alternative
+  endpoint named in the DNS docs was not needed; both stay configurable through `host`
+  and `region`.
 - **Error codes:** the API returned `ErrDBDuplicated` for a duplicate `CreateRecord` and
   `ErrDBNotFound` for `DeleteRecord` of a gone record, as pinned. `FlowLimitExceeded`
   was not hit; its retry handling is covered only by fake-server tests.
