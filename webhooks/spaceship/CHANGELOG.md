@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/cheebun/cert-manager-webhooks/compare/spaceship/v1.1.0...spaceship/v1.1.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **spaceship:** publish the image as webhooks/spaceship-webhook ([0e3bf5f](https://github.com/cheebun/cert-manager-webhooks/commit/0e3bf5fb5fcca6d73d34c2d27303f1af78ebbecd))
+
 ## [1.1.0](https://github.com/cheebun/cert-manager-webhooks/compare/spaceship/v1.0.0...spaceship/v1.1.0) (2026-12-03)
 
 

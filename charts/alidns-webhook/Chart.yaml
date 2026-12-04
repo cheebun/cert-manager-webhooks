@@ -5,5 +5,5 @@ home: https://github.com/cheebun/cert-manager-webhooks
 sources:
   - https://github.com/cheebun/cert-manager-webhooks
 type: application
-version: 1.1.0
-appVersion: 1.1.0
+version: 1.1.1
+appVersion: 1.1.1
