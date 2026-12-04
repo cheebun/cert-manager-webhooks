@@ -173,7 +173,7 @@ spec:
 |---|---|---|---|
 | `accessKeyIdRef.name` / `.key` | yes | none | Secret name and key holding the AccessKey ID. |
 | `secretAccessKeyRef.name` / `.key` | yes | none | Secret name and key holding the secret access key. |
-| `region` | no | `cn-beijing` | Region used to sign requests. Must not be empty when set. |
+| `region` | no | `cn-beijing` | Volcengine OpenAPI region ID used to sign requests (an API setting, not where your cluster runs). Must not be empty when set. |
 | `host` | no | `open.volcengineapi.com` | OpenAPI host. A bare hostname: no scheme, path or port; requests always use HTTPS. |
 | `ttl` | no | `600` | TXT record TTL in seconds, 1 to 86400. Volcengine enforces its own per-plan minimum (600 on the free plan) and rejects lower values. |
 
