@@ -5,7 +5,7 @@ go 1.27.4
 require (
 	github.com/cert-manager/cert-manager v1.21.3
 	github.com/cheebun/cert-manager-webhooks/pkg/webhook v0.0.0
-	github.com/volcengine/volc-sdk-golang v1.0.261
+	github.com/volcengine/volc-sdk-golang v1.0.262
 	golang.org/x/crypto/x509roots/fallback v0.0.0-20261202032733-168022f7de66
 	k8s.io/api v0.36.7
 	k8s.io/apiextensions-apiserver v0.36.7
