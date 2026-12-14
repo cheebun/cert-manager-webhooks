@@ -1,7 +1,7 @@
 {
-  "webhooks/namesilo": "1.1.1",
-  "webhooks/tencent": "1.1.1",
-  "webhooks/spaceship": "1.1.1",
-  "webhooks/alidns": "1.1.1",
-  "webhooks/volcengine": "1.0.1"
+  "webhooks/namesilo": "1.1.2",
+  "webhooks/tencent": "1.1.2",
+  "webhooks/spaceship": "1.1.2",
+  "webhooks/alidns": "1.1.2",
+  "webhooks/volcengine": "1.0.2"
 }

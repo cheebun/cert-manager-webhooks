@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.2](https://github.com/cheebun/cert-manager-webhooks/compare/volcengine/v1.0.1...volcengine/v1.0.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* **deps:** build with Go 1.27.5 and golang.org/x/net v0.65.0 ([e01a262](https://github.com/cheebun/cert-manager-webhooks/commit/e01a2623a229b3a2d4a966797f94d4b071444d0e))
+
 ## [1.0.1](https://github.com/cheebun/cert-manager-webhooks/compare/volcengine/v1.0.0...volcengine/v1.0.1) (2026-12-04)
 
 
