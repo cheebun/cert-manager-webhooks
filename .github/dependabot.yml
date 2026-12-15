@@ -3,7 +3,10 @@ updates:
   - package-ecosystem: gomod
     directories: ["/pkg/webhook", "/webhooks/*"]
     schedule:
-      interval: daily
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Shanghai
     # No delay: nothing auto-merges, so review is the gate. Security updates ignore cooldown anyway.
     cooldown:
       default-days: 0
@@ -32,7 +35,10 @@ updates:
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
-      interval: daily
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Shanghai
     cooldown:
       default-days: 0
     groups:
