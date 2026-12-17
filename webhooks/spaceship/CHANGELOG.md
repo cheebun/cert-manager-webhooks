@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.3](https://github.com/cheebun/cert-manager-webhooks/compare/spaceship/v1.1.2...spaceship/v1.1.3) (2026-12-17)
+
+
+### Bug Fixes
+
+* **deps:** bump go-openapi/swag to v0.28.0 (GO-2026-7138) ([#17](https://github.com/cheebun/cert-manager-webhooks/issues/17)) ([49a1586](https://github.com/cheebun/cert-manager-webhooks/commit/49a1586840f4db0a8e77e4e95778239609417e66))
+
 ## [1.1.2](https://github.com/cheebun/cert-manager-webhooks/compare/spaceship/v1.1.1...spaceship/v1.1.2) (2026-12-14)
 
 
