@@ -11,7 +11,7 @@ replicaCount: 1
 
 image:
   repository: ghcr.io/cheebun/cert-manager-webhooks/webhooks/tencent-webhook
-  tag: v1.1.3 # x-release-please-version
+  tag: v1.1.4 # x-release-please-version
   pullPolicy: IfNotPresent
 
 nameOverride: ""
