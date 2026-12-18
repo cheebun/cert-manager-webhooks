@@ -199,6 +199,7 @@ are ignored. These are fixed in code, not configurable:
 | Time budget per `Present` / `CleanUp` | 45 s |
 | Per API call timeout | 30 s |
 | Retries | 4 attempts with backoff (500 ms base, 8 s max) on HTTP 429, 500, 502, 503 and 504, network errors, `InternalError` and the `RequestLimitExceeded` codes |
+| Wait after `CleanUp` | `Present` on a name cleaned up less than `ttl` seconds ago fails with "retry in …" until the TTL has passed; cert-manager retries it |
 
 ## Chart values
 
@@ -293,6 +294,14 @@ example.
 again meanwhile; that is safe (it finds the value and adds nothing). Records use the
 configured `ttl` (600 by default), so a resolver that cached an earlier answer for the name
 can keep it that long.
+
+cert-manager solves the challenges for one name one after another, and an apex and its
+wildcard share `_acme-challenge.<name>`. If the second value were added right after the
+first was deleted, a CA resolver that cached the first answer would fail the second
+authorization with `Incorrect TXT record`. So after `CleanUp` the webhook makes `Present`
+on the same name wait out the `ttl` (logged as `dnspod present waiting for resolver
+caches`): issuing an apex plus its wildcard takes up to one `ttl` longer. The wait is kept
+in memory; a webhook restart forgets it.
 
 ## Upgrading from v1.0.0
 

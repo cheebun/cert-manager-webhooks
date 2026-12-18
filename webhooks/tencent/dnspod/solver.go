@@ -19,8 +19,8 @@ import (
 const requestBudget = 45 * time.Second
 
 // Solver implements cert-manager's webhook.Solver for DNSPod. It keeps no state between
-// requests besides the Kubernetes client: config, Secrets and the DNSPod client are
-// loaded per request.
+// requests besides the Kubernetes client and the cleanup cooldown: config, Secrets and
+// the DNSPod client are loaded per request.
 type Solver struct {
 	kube     kubernetes.Interface
 	log      *slog.Logger
@@ -30,12 +30,15 @@ type Solver struct {
 	endpoint, scheme string // "" means the SDK default (dnspod.tencentcloudapi.com, HTTPS)
 	budget           time.Duration
 	policy           webhook.Policy
+
+	cooldown *webhook.Cooldown // names cleaned up within their TTL; see webhook.Cooldown
 }
 
 // NewSolver returns a Solver logging JSON to stdout at info level.
 func NewSolver() *Solver {
 	log, level := newLogger()
-	return &Solver{log: log, logLevel: level, budget: requestBudget, policy: webhook.DefaultPolicy}
+	return &Solver{log: log, logLevel: level, budget: requestBudget, policy: webhook.DefaultPolicy,
+		cooldown: webhook.NewCooldown(nil)}
 }
 
 // Name is the solverName used in Issuer configs.
@@ -51,17 +54,33 @@ func (s *Solver) Initialize(cfg *rest.Config, _ <-chan struct{}) error {
 	return nil
 }
 
-// Present adds the challenge TXT record unless an equal value already exists.
+// Present adds the challenge TXT record unless an equal value already exists. Within the
+// record TTL after a CleanUp on the same name it returns an error instead, so that
+// cert-manager retries once resolvers have dropped the old answer (see webhook.Cooldown).
 func (s *Solver) Present(ch *v1alpha1.ChallengeRequest) error {
+	if ch != nil {
+		if d := s.cooldown.Remaining(ch.ResolvedFQDN); d > 0 {
+			d = d.Round(time.Second)
+			s.log.Info("dnspod present waiting for resolver caches", "op", "present",
+				"zone", ch.ResolvedZone, "fqdn", ch.ResolvedFQDN, "wait", d.String())
+			return fmt.Errorf("dnspod: present %s: TXT records at this name were removed within "+
+				"their TTL and resolvers may still serve them; retry in %s", ch.ResolvedFQDN, d)
+		}
+	}
 	return s.run("present", ch, func(ctx context.Context, st *store, cfg Config) error {
 		return webhook.EnsurePresent(ctx, st, ch.ResolvedZone, ch.ResolvedFQDN, ch.Key, cfg.TTL)
 	})
 }
 
-// CleanUp deletes the TXT records whose value equals the challenge value, and nothing else.
+// CleanUp deletes the TXT records whose value equals the challenge value, and nothing else,
+// then starts the name's cooldown for the configured TTL.
 func (s *Solver) CleanUp(ch *v1alpha1.ChallengeRequest) error {
-	return s.run("cleanup", ch, func(ctx context.Context, st *store, _ Config) error {
-		return webhook.EnsureAbsent(ctx, st, ch.ResolvedZone, ch.ResolvedFQDN, ch.Key)
+	return s.run("cleanup", ch, func(ctx context.Context, st *store, cfg Config) error {
+		if err := webhook.EnsureAbsent(ctx, st, ch.ResolvedZone, ch.ResolvedFQDN, ch.Key); err != nil {
+			return err
+		}
+		s.cooldown.Start(ch.ResolvedFQDN, cfg.TTL)
+		return nil
 	})
 }
 

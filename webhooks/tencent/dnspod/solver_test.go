@@ -234,3 +234,68 @@ func TestSolver_Initialize(t *testing.T) {
 		t.Fatal("Initialize with bad host: want error")
 	}
 }
+
+// Regression, deu cluster 2026-12-18: the apex and wildcard challenges share
+// _acme-challenge.<name>. The second value was added 1 s after the first was deleted, Let's
+// Encrypt still saw the first (cached for the 600 s TTL) and failed the authorization with
+// "Incorrect TXT record". Present must not add a value at a name cleaned up within the TTL.
+func TestSolver_PresentWaitsOutTTLAfterCleanUpOnSameName(t *testing.T) {
+	t.Parallel()
+	api := newFakeAPI(t)
+	s, _ := solverFor(t, api)
+	now := time.Date(2026, 12, 18, 4, 52, 47, 0, time.UTC)
+	s.cooldown = webhook.NewCooldown(func() time.Time { return now })
+	apex := challenge("_acme-challenge.upg.example.com.", "example.com.", "value-apex")
+	wild := challenge("_acme-challenge.upg.example.com.", "example.com.", "value-wildcard")
+
+	if err := s.Present(apex); err != nil {
+		t.Fatalf("Present apex: %v", err)
+	}
+	if err := s.CleanUp(apex); err != nil {
+		t.Fatalf("CleanUp apex: %v", err)
+	}
+	now = now.Add(time.Second)
+	if err := s.Present(wild); err == nil {
+		t.Fatal("Present wildcard 1 s after CleanUp on the same name: want error, got nil")
+	}
+	if n := len(api.calls("CreateRecord")); n != 1 {
+		t.Fatalf("CreateRecord calls = %d, want 1 (apex only)", n)
+	}
+	if err := s.Present(challenge("_acme-challenge.other.example.com.", "example.com.", "value-other")); err != nil {
+		t.Fatalf("Present on another name must not wait: %v", err)
+	}
+
+	now = now.Add(599 * time.Second) // 600 s after CleanUp: the default TTL has passed
+	if err := s.Present(wild); err != nil {
+		t.Fatalf("Present wildcard after the TTL: %v", err)
+	}
+	assertValues(t, api.txtValues("example.com", "_acme-challenge.upg"), "value-wildcard")
+}
+
+func TestSolver_CleanUpCooldownUsesConfiguredTTL(t *testing.T) {
+	t.Parallel()
+	api := newFakeAPI(t)
+	s, _ := solverFor(t, api)
+	now := time.Date(2026, 12, 18, 0, 0, 0, 0, time.UTC)
+	s.cooldown = webhook.NewCooldown(func() time.Time { return now })
+	ch := func(key string) *v1alpha1.ChallengeRequest {
+		c := challenge("_acme-challenge.example.com.", "example.com.", key)
+		c.Config = &extapi.JSON{Raw: []byte(strings.TrimSuffix(testConfig, "}") + `,"ttl":120}`)}
+		return c
+	}
+
+	if err := s.Present(ch("value-a")); err != nil {
+		t.Fatalf("Present a: %v", err)
+	}
+	if err := s.CleanUp(ch("value-a")); err != nil {
+		t.Fatalf("CleanUp a: %v", err)
+	}
+	now = now.Add(119 * time.Second)
+	if err := s.Present(ch("value-b")); err == nil {
+		t.Fatal("Present b 119 s after CleanUp with ttl 120: want error, got nil")
+	}
+	now = now.Add(time.Second)
+	if err := s.Present(ch("value-b")); err != nil {
+		t.Fatalf("Present b 120 s after CleanUp with ttl 120: %v", err)
+	}
+}
