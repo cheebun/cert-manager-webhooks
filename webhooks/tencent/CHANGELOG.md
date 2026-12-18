@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.4](https://github.com/cheebun/cert-manager-webhooks/compare/tencent/v1.1.3...tencent/v1.1.4) (2026-12-18)
+
+
+### Bug Fixes
+
+* **tencent:** wait out the TXT TTL before presenting at a name just cleaned up ([ad84d62](https://github.com/cheebun/cert-manager-webhooks/commit/ad84d624deaec62e1b7b52af7fcc9c8ff58c008a))
+
 ## [1.1.3](https://github.com/cheebun/cert-manager-webhooks/compare/tencent/v1.1.2...tencent/v1.1.3) (2026-12-17)
 
 
